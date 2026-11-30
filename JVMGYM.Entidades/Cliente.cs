@@ -9,15 +9,6 @@
         private string _telefono = null!;
         private string? _domicilio;
         private DateOnly _fechaAlta;
-        private List<ClientesMembresia>? _clientesMembresias;
-
-        public List<ClientesMembresia>? ClientesMembresias
-        {
-            get { return _clientesMembresias; }
-            set {_clientesMembresias = value; }
-        }
-
-
         public DateOnly FechaAlta
         {
             get { return _fechaAlta; }
@@ -106,5 +97,6 @@
             }
         }
         public bool Activo { get; set; }
+        public ICollection<ClientesMembresia> ClienteMembresia { get; set; } = new List<ClientesMembresia>();
     }
 }

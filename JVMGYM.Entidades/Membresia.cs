@@ -58,7 +58,7 @@
                 _idMembresia = value;
             }
         }
-
+        public ICollection<ClientesMembresia> ClienteMembresia { get; set; } = new List<ClientesMembresia>();
 
     }
 }

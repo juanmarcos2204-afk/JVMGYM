@@ -55,7 +55,6 @@ namespace JVMGYM.Windows
             servicios.AddScoped<IDuracionMembresiaRepositorio, DuracionMembresiaRepositorio>();
             servicios.AddScoped<IMetodosDePagoRepositorio, MetodosDePagoRepositorio>();
             servicios.AddScoped<IPagosRepositorio, PagosRepositorio>();
-            servicios.AddScoped<IClientesMembresiaRepositorio, ClientesMembresiaRepositorio>();
 
             servicios.AddScoped<IClientesServicio, ClientesServicio>();
             servicios.AddScoped<IMembresiaServicio, MembresiaServicio>();

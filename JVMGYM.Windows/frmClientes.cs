@@ -1,5 +1,6 @@
 ﻿using JVMGYM.Servicio;
 using JVMGYM.Servicio.Dtos.Clientes;
+using JVMGYM.Servicio.DTOs.Clientes;
 using JVMGYM.Servicio.DTOs.Paginación;
 using JVMGYM.Servicio.Interfaces;
 using JVMGYM.Servicio.Mapeadores;
@@ -174,6 +175,29 @@ namespace JVMGYM.Windows
                          MessageBoxIcon.Error);
                     }
 
+                }
+            }
+        }
+
+        private void tsbDetalles_Click(object sender, EventArgs e)
+        {
+            if (_bindingSource.Current == null)
+            {
+                MessageBox.Show("Debe seleccionar una fila de la grilla",
+                    "Advertencia",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+            ClientesListDto clienteListDto = (ClientesListDto)_bindingSource.Current!;
+            if (clienteListDto is null) return;
+            ClienteDetailDto clienteDetailDto = _clientesServicio.ObtenerPorId(clienteListDto.IdCliente);
+            using (var scope = _scopeFactory.CreateScope())
+            {
+                using (var frm = scope.ServiceProvider.GetRequiredService<frmClientesDetalles>())
+                {
+                    frm.SetCliente(clienteDetailDto);
+                    frm.ShowDialog(this);
                 }
             }
         }

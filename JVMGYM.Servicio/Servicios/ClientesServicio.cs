@@ -1,9 +1,11 @@
 ﻿using JVMGYM.Datos.Interfaces;
 using JVMGYM.Entidades;
 using JVMGYM.Servicio.Dtos.Clientes;
+using JVMGYM.Servicio.DTOs.Clientes;
 using JVMGYM.Servicio.DTOs.Paginación;
 using JVMGYM.Servicio.Interfaces;
 using JVMGYM.Servicio.Mapeadores;
+using System.ComponentModel;
 namespace JVMGYM.Servicio.Servicios
 {
     public class ClientesServicio : IClientesServicio
@@ -114,5 +116,23 @@ namespace JVMGYM.Servicio.Servicios
                 PaginaActual = paginaActual
             };
         }
+        public ClienteDetailDto? ObtenerPorId(int idCliente)
+        {
+            var cliente = _clienteRepositorio.ObtenerPorId(idCliente);
+            if (cliente is null)
+                throw new KeyNotFoundException($"El cliente ID {idCliente} no fue encontrada");
+            return cliente.ToDetailDto();
+
+        }
+        public BindingList<ClienteMembresiaListDto> ObtenerMembresiasPorCliente(int idCliente)
+        {
+            if (idCliente <= 0)
+                throw new ArgumentOutOfRangeException("El ID del cliente debe ser mayor a cero.");
+            var membresias = _clienteRepositorio.ObtenerMembresiasPorCliente(idCliente)
+                .Select(cm => cm.ToListDto())
+                .ToList();
+            return new BindingList<ClienteMembresiaListDto>(membresias);
+        }
+
     }
 }
