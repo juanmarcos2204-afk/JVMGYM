@@ -11,12 +11,12 @@ namespace JVMGYM.Windows
 {
     public partial class frmDuracionMembresiasAe : Form
     {
-        private DuracionMembresiaCreateDto _duracionMembresiaDto;
+        private DuracionMembresiaCreateDto? _duracionMembresiaDto;
         public frmDuracionMembresiasAe()
         {
             InitializeComponent();
         }
-        public DuracionMembresiaCreateDto GetDuracionMembresia()
+        public DuracionMembresiaCreateDto? GetDuracionMembresia()
         {
             return _duracionMembresiaDto;
         }
@@ -32,6 +32,7 @@ namespace JVMGYM.Windows
             {
                 _duracionMembresiaDto = new DuracionMembresiaCreateDto();
                 _duracionMembresiaDto.Nombre = txtNombre.Text;
+                _duracionMembresiaDto.CantidadDias = (int)nudCantidadDias.Value;
 
                 DialogResult = DialogResult.OK;
             }
@@ -45,6 +46,11 @@ namespace JVMGYM.Windows
             {
                 esValido = false;
                 errorProvider1.SetError(txtNombre, "El campo Nombre es obligatorio");
+            }
+            if (nudCantidadDias.Value == 0)
+            {
+                esValido = false;
+                errorProvider1.SetError(nudCantidadDias, "La cantidad de días debe ser mayor que cero");
             }
             return esValido;
         }

@@ -99,7 +99,7 @@
             // nudPrecio
             // 
             nudPrecio.Location = new Point(121, 171);
-            nudPrecio.Maximum = new decimal(new int[] { 100000, 0, 0, 0 });
+            nudPrecio.Maximum = new decimal(new int[] { 100000000, 0, 0, 0 });
             nudPrecio.Name = "nudPrecio";
             nudPrecio.Size = new Size(150, 27);
             nudPrecio.TabIndex = 1;

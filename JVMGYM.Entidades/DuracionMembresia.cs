@@ -4,6 +4,14 @@
     {
         private int _idDuracionMembresia;
         private string _nombre;
+        private int _cantidadDias;
+
+        public int CantidadDias
+        {
+            get { return _cantidadDias; }
+            set { _cantidadDias = value; }
+        }
+
         public ICollection<Membresia> Membresias = new List<Membresia>();
         public string Nombre
         {

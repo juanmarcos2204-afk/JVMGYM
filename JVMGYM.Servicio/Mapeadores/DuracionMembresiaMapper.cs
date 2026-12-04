@@ -13,6 +13,7 @@ namespace JVMGYM.Servicio.Mapeadores
             return new DuracionMembresia
             {
                 Nombre = duracionMembresiaCreateDto.Nombre,
+                CantidadDias = duracionMembresiaCreateDto.CantidadDias,
             };
         }
         public static DuracionMembresiaListDto ToListDto (this DuracionMembresia duracionMembresia)
@@ -21,6 +22,7 @@ namespace JVMGYM.Servicio.Mapeadores
             {
                 IdDuracionMembresia = duracionMembresia.IdDuracionMembresia,
                 Nombre = duracionMembresia.Nombre,
+                CantidadDias = duracionMembresia.CantidadDias,
             };
         }
     }

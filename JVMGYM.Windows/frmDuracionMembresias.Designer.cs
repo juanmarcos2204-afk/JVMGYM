@@ -36,14 +36,15 @@
             tsbCerrar = new ToolStripButton();
             splitContainer1 = new SplitContainer();
             dgvDatos = new DataGridView();
-            colId = new DataGridViewTextBoxColumn();
-            colNombre = new DataGridViewTextBoxColumn();
             btnUltimo = new Button();
             lblCantidad = new Label();
             btnSiguiente = new Button();
             label1 = new Label();
             btnAnterior = new Button();
             btnPrimero = new Button();
+            colId = new DataGridViewTextBoxColumn();
+            colNombre = new DataGridViewTextBoxColumn();
+            colCantidadDias = new DataGridViewTextBoxColumn();
             tsbClientes.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)splitContainer1).BeginInit();
             splitContainer1.Panel1.SuspendLayout();
@@ -114,6 +115,7 @@
             // splitContainer1
             // 
             splitContainer1.Dock = DockStyle.Fill;
+            splitContainer1.IsSplitterFixed = true;
             splitContainer1.Location = new Point(0, 75);
             splitContainer1.Name = "splitContainer1";
             splitContainer1.Orientation = Orientation.Horizontal;
@@ -132,7 +134,6 @@
             splitContainer1.Panel2.Controls.Add(btnPrimero);
             splitContainer1.Size = new Size(1059, 372);
             splitContainer1.SplitterDistance = 288;
-            splitContainer1.IsSplitterFixed = true;
             splitContainer1.TabIndex = 1;
             // 
             // dgvDatos
@@ -140,10 +141,8 @@
             dgvDatos.AllowUserToAddRows = false;
             dgvDatos.AllowUserToDeleteRows = false;
             dgvDatos.AllowUserToResizeRows = false;
-            dgvDatos.AutoGenerateColumns = false;
             dgvDatos.ColumnHeadersHeight = 28;
-            dgvDatos.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.EnableResizing;
-            dgvDatos.Columns.AddRange(new DataGridViewColumn[] { colId, colNombre });
+            dgvDatos.Columns.AddRange(new DataGridViewColumn[] { colId, colNombre, colCantidadDias });
             dgvDatos.Dock = DockStyle.Fill;
             dgvDatos.Location = new Point(0, 0);
             dgvDatos.MultiSelect = false;
@@ -155,25 +154,6 @@
             dgvDatos.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvDatos.Size = new Size(1059, 288);
             dgvDatos.TabIndex = 0;
-            // 
-            // colId
-            // 
-            colId.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-            colId.DataPropertyName = "IdDuracionMembresia";
-            colId.HeaderText = "IdDuracionMembresia";
-            colId.MinimumWidth = 6;
-            colId.Name = "colId";
-            colId.ReadOnly = true;
-            colId.Visible = false;
-            // 
-            // colNombre
-            // 
-            colNombre.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-            colNombre.DataPropertyName = "Nombre";
-            colNombre.HeaderText = "Nombre";
-            colNombre.MinimumWidth = 6;
-            colNombre.Name = "colNombre";
-            colNombre.ReadOnly = true;
             // 
             // btnUltimo
             // 
@@ -209,7 +189,7 @@
             label1.AutoSize = true;
             label1.Location = new Point(32, 30);
             label1.Name = "label1";
-            label1.Size = new Size(160, 20);
+            label1.Size = new Size(154, 20);
             label1.TabIndex = 0;
             label1.Text = "Cantidad Duraciones: ";
             // 
@@ -232,6 +212,35 @@
             btnPrimero.TabIndex = 1;
             btnPrimero.UseVisualStyleBackColor = true;
             btnPrimero.Click += btnPrimero_Click;
+            // 
+            // colId
+            // 
+            colId.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            colId.DataPropertyName = "IdDuracionMembresia";
+            colId.HeaderText = "IdDuracionMembresia";
+            colId.MinimumWidth = 6;
+            colId.Name = "colId";
+            colId.ReadOnly = true;
+            colId.Visible = false;
+            // 
+            // colNombre
+            // 
+            colNombre.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            colNombre.DataPropertyName = "Nombre";
+            colNombre.HeaderText = "Nombre";
+            colNombre.MinimumWidth = 6;
+            colNombre.Name = "colNombre";
+            colNombre.ReadOnly = true;
+            // 
+            // colCantidadDias
+            // 
+            colCantidadDias.AutoSizeMode = DataGridViewAutoSizeColumnMode.ColumnHeader;
+            colCantidadDias.DataPropertyName = "CantidadDias";
+            colCantidadDias.HeaderText = "Cantidad de Días";
+            colCantidadDias.MinimumWidth = 6;
+            colCantidadDias.Name = "colCantidadDias";
+            colCantidadDias.ReadOnly = true;
+            colCantidadDias.Width = 152;
             // 
             // frmDuracionMembresias
             // 
@@ -270,11 +279,12 @@
         private DataGridView dgvDatos;
         private Label lblCantidad;
         private Label label1;
-        private DataGridViewTextBoxColumn colId;
-        private DataGridViewTextBoxColumn colNombre;
         private Button btnUltimo;
         private Button btnSiguiente;
         private Button btnAnterior;
         private Button btnPrimero;
+        private DataGridViewTextBoxColumn colId;
+        private DataGridViewTextBoxColumn colNombre;
+        private DataGridViewTextBoxColumn colCantidadDias;
     }
 }

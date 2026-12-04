@@ -8,5 +8,6 @@ namespace JVMGYM.Servicio.Dtos.Duracion_Membresia
     {
         public int IdDuracionMembresia { get; set; }
         public string Nombre { get; set; }
+        public int CantidadDias { get; set; }
     }
 }
