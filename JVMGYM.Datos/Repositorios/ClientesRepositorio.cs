@@ -22,6 +22,16 @@ namespace JVMGYM.Datos.Repositorios
             return _context.Clientes.Where(c => c.Activo == activo).ToList();
         }
 
+        public List<ClientesMembresia> ObtenerMembresiasPorCliente(int idCliente)
+        {
+            return _context.ClientesMembresias
+                .AsNoTracking()
+                .Where(cm => cm.IdCliente == idCliente)
+                .Include(cm => cm.Membresias)
+                .ThenInclude(m => m.DuracionMembresia)
+                .ToList();
+        }
+
         public (List<Cliente> lista, int cantidadRegistros) ObtenerPagina(int paginaActual, int cantidadPorPagina, 
             bool? filtroActivo = null, string? textoBuscar = null)
         {

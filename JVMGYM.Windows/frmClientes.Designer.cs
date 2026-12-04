@@ -32,6 +32,7 @@
             tsbClientes = new ToolStrip();
             tsbNuevo = new ToolStripButton();
             tsbEditar = new ToolStripButton();
+            tsbDetalles = new ToolStripButton();
             tsbBorrar = new ToolStripButton();
             toolStripSeparator1 = new ToolStripSeparator();
             tsbFiltrar = new ToolStripDropDownButton();
@@ -65,7 +66,7 @@
             // tsbClientes
             // 
             tsbClientes.ImageScalingSize = new Size(20, 20);
-            tsbClientes.Items.AddRange(new ToolStripItem[] { tsbNuevo, tsbEditar, tsbBorrar, toolStripSeparator1, tsbFiltrar, tsbActualizar, toolStripSeparator2, tsbCerrar });
+            tsbClientes.Items.AddRange(new ToolStripItem[] { tsbNuevo, tsbEditar, tsbDetalles, tsbBorrar, toolStripSeparator1, tsbFiltrar, tsbActualizar, toolStripSeparator2, tsbCerrar });
             tsbClientes.Location = new Point(0, 0);
             tsbClientes.Name = "tsbClientes";
             tsbClientes.Size = new Size(1059, 75);
@@ -93,6 +94,17 @@
             tsbEditar.Text = "&Editar";
             tsbEditar.TextImageRelation = TextImageRelation.ImageAboveText;
             tsbEditar.Click += tsbEditar_Click;
+            // 
+            // tsbDetalles
+            // 
+            tsbDetalles.Image = Properties.Resources.Detalles;
+            tsbDetalles.ImageScaling = ToolStripItemImageScaling.None;
+            tsbDetalles.ImageTransparentColor = Color.Magenta;
+            tsbDetalles.Name = "tsbDetalles";
+            tsbDetalles.Size = new Size(63, 72);
+            tsbDetalles.Text = "&Detalles";
+            tsbDetalles.TextImageRelation = TextImageRelation.ImageAboveText;
+            tsbDetalles.Click += tsbDetalles_Click;
             // 
             // tsbBorrar
             // 
@@ -348,6 +360,7 @@
         private ToolStrip tsbClientes;
         private ToolStripButton tsbNuevo;
         private ToolStripButton tsbEditar;
+        private ToolStripButton tsbDetalles;
         private ToolStripButton tsbBorrar;
         private ToolStripSeparator toolStripSeparator1;
         private ToolStripButton tsbActualizar;

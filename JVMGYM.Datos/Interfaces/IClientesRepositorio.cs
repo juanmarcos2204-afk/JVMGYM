@@ -9,5 +9,6 @@ namespace JVMGYM.Datos.Interfaces
         (List<Cliente> lista, int cantidadRegistros) ObtenerPagina(int paginaActual,
             int cantidadPorPagina, bool? filtroActivo = null,
             string? textoBuscar = null);
+        List<ClientesMembresia> ObtenerMembresiasPorCliente(int idCliente);
     }
 }

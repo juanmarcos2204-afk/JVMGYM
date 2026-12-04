@@ -1,6 +1,8 @@
 ﻿using JVMGYM.Entidades;
 using JVMGYM.Servicio.Dtos.Clientes;
+using JVMGYM.Servicio.DTOs.Clientes;
 using JVMGYM.Servicio.DTOs.Paginación;
+using System.ComponentModel;
 
 namespace JVMGYM.Servicio.Interfaces
 {
@@ -16,5 +18,7 @@ namespace JVMGYM.Servicio.Interfaces
         ResultadoPaginacionDto<ClientesListDto> ObtenerPagina(int paginaActual,
             int cantidadPorPagina, bool? filtroActivo = null,
             string? textoBuscar = null);
+        ClienteDetailDto ObtenerPorId(int idCliente);
+        BindingList<ClienteMembresiaListDto> ObtenerMembresiasPorCliente(int idCliente);
     }
 }
