@@ -1,5 +1,6 @@
 ﻿using JVMGYM.Entidades;
 using JVMGYM.Servicio.Dtos.Clientes;
+using JVMGYM.Servicio.DTOs.Clientes;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -72,6 +73,21 @@ namespace JVMGYM.Servicio.Mapeadores
                 Domicilio = cliente.Domicilio,
                 FechaAlta = cliente.FechaAlta,
                 Activo = cliente.Activo
+            };
+        }
+        public static ClienteDetailDto ToDetailDto(this Cliente clientes)
+        {
+            return new ClienteDetailDto
+            {
+                IdCliente = clientes.IdCliente,
+                Nombre = clientes.Nombre,
+                Apellido = clientes.Apellido,
+                DNI = clientes.DNI,
+                Telefono = clientes.Telefono,
+                Domicilio = clientes.Domicilio!,
+                FechaAlta = clientes.FechaAlta,
+                Activo = clientes.Activo ? "Sí" : "No",
+                ClienteMembresia = clientes.ClienteMembresia
             };
         }
     }

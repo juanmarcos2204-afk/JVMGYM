@@ -1,48 +1,41 @@
-﻿using JVMGYM.Entidades;
+using JVMGYM.Datos.Interfaces;
+using JVMGYM.Entidades;
+using Microsoft.EntityFrameworkCore;
 
 namespace JVMGYM.Datos.Repositorios
 {
-    public class MetodosDePagoRepositorio
+    public class MetodosDePagoRepositorio : Repositorio<MetodosDePago>, IMetodosDePagoRepositorio
     {
-        private readonly AppDbContext _context;
-        public MetodosDePagoRepositorio(AppDbContext context)
+        public MetodosDePagoRepositorio(AppDbContext context) : base(context)
         {
-            _context = context;
-        }
-        public void Agregar(MetodosDePago metodosDePago)
-        {
-            _context.Add(metodosDePago);
-            _context.SaveChanges();
         }
 
-        public void Editar(MetodosDePago metodosDePago)
+        public bool Existe(MetodosDePago metodosDePago)
         {
-            var metodosDePagoEnDb = _context.MetodosDePagos.Find(metodosDePago.IdMetodoPago);
-            if (metodosDePagoEnDb is null) throw new KeyNotFoundException($"No se encuentra un metodo de pago con ID: {metodosDePago.IdMetodoPago}");
-            metodosDePagoEnDb.Nombre = metodosDePago.Nombre;
-
-            _context.SaveChanges();
+            return _context.MetodosDePagos.Any(m => m.Nombre == metodosDePago.Nombre &&
+                m.IdMetodoPago != metodosDePago.IdMetodoPago);
         }
 
-        public void Eliminar(int metodoDePagoId)
+        public bool TieneRegistrosRelacionados(int id)
         {
-            var metodosDePagoEnDb = _context.MetodosDePagos.Find(metodoDePagoId);
-            if (metodosDePagoEnDb is null) throw new KeyNotFoundException($"No se encuentra un metodo de pago con ID: {metodoDePagoId}");
-            _context.MetodosDePagos.Remove(metodosDePagoEnDb);
-            _context.SaveChanges();
-
+            return _context.Pagos.Any(p => p.IdMetodoPago == id);
         }
 
-        public MetodosDePago? ObtenerPorId(int id)
+        public (List<MetodosDePago> lista, int cantidadRegistros) ObtenerPagina(int paginaActual,
+            int cantidadPorPagina, bool? filtroActivo = null, string? textoBuscar = null)
         {
-            return _context.MetodosDePagos
-                .FirstOrDefault(mp => mp.IdMetodoPago == id);
-        }
-
-        public List<MetodosDePago> ObtenerTodos()
-        {
-            return _context.MetodosDePagos.ToList();
+            IQueryable<MetodosDePago> query = _context.MetodosDePagos.AsNoTracking();
+            if (!string.IsNullOrWhiteSpace(textoBuscar))
+            {
+                query = query.Where(m => m.Nombre.Contains(textoBuscar));
+            }
+            var cantidad = query.Count();
+            var lista = query
+                .OrderBy(m => m.Nombre).ThenBy(m => m.IdMetodoPago)
+                .Skip(cantidadPorPagina * (paginaActual - 1))
+                .Take(cantidadPorPagina)
+                .ToList();
+            return (lista, cantidad);
         }
     }
-
 }

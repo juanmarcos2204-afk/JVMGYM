@@ -137,7 +137,7 @@
             // 
             // txtDomicilio
             // 
-            txtDomicilio.BackColor = SystemColors.Menu;
+            txtDomicilio.BackColor = SystemColors.Window;
             txtDomicilio.Location = new Point(136, 328);
             txtDomicilio.MaxLength = 30;
             txtDomicilio.Name = "txtDomicilio";

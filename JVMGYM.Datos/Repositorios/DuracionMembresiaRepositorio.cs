@@ -1,48 +1,35 @@
-﻿using JVMGYM.Datos.Interfaces;
+using JVMGYM.Datos.Interfaces;
 using JVMGYM.Entidades;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using Microsoft.EntityFrameworkCore;
 
 namespace JVMGYM.Datos.Repositorios
 {
-    public class DuracionMembresiaRepositorio: IDuracionMembresiaRepositorio
+    public class DuracionMembresiaRepositorio : Repositorio<DuracionMembresia>, IDuracionMembresiaRepositorio
     {
-        private readonly AppDbContext _context;
-        public DuracionMembresiaRepositorio(AppDbContext context)
+        public DuracionMembresiaRepositorio(AppDbContext context) : base(context)
         {
-            _context = context;
-        }
-
-        public void Agregar(DuracionMembresia duracionMembresia)
-        {
-            _context.Add(duracionMembresia);
-            _context.SaveChanges();
-        }
-
-        public void Eliminar(int id)
-        {
-            var duracionEnDb = _context.DuracionesMembresias.Find(id);
-            if (duracionEnDb is null) throw new KeyNotFoundException($"No se encuentra una duración membresia con ID: {id}");
-            _context.DuracionesMembresias.Remove(duracionEnDb);
-            _context.SaveChanges();
-        }
-
-        public DuracionMembresia? ObtenerPorId(int id)
-        {
-            return _context.DuracionesMembresias
-            .FirstOrDefault(d => d.IdDuracionMembresia == id);
-
-        }
-
-        public List<DuracionMembresia> ObtenerTodos()
-        {
-            return _context.DuracionesMembresias.ToList();
         }
 
         public bool TieneRegistrosRelacionados(int id)
         {
             return _context.Membresias.Any(m => m.IdDuracionMembresia == id);
+        }
+
+        public (List<DuracionMembresia> lista, int cantidadRegistros) ObtenerPagina(int paginaActual,
+            int cantidadPorPagina, bool? filtroActivo = null, string? textoBuscar = null)
+        {
+            IQueryable<DuracionMembresia> query = _context.DuracionesMembresias.AsNoTracking();
+            if (!string.IsNullOrWhiteSpace(textoBuscar))
+            {
+                query = query.Where(d => d.Nombre.Contains(textoBuscar));
+            }
+            var cantidad = query.Count();
+            var lista = query
+                .OrderBy(d => d.Nombre).ThenBy(d => d.IdDuracionMembresia)
+                .Skip(cantidadPorPagina * (paginaActual - 1))
+                .Take(cantidadPorPagina)
+                .ToList();
+            return (lista, cantidad);
         }
     }
 }

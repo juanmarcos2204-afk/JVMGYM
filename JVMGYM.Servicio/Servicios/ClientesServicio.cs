@@ -1,17 +1,21 @@
 ﻿using JVMGYM.Datos.Interfaces;
 using JVMGYM.Entidades;
 using JVMGYM.Servicio.Dtos.Clientes;
-using JVMGYM.Servicio.Dtos.Membresias;
+using JVMGYM.Servicio.DTOs.Clientes;
+using JVMGYM.Servicio.DTOs.Paginación;
 using JVMGYM.Servicio.Interfaces;
 using JVMGYM.Servicio.Mapeadores;
-namespace JVMGYM.Servicio
+using System.ComponentModel;
+namespace JVMGYM.Servicio.Servicios
 {
     public class ClientesServicio : IClientesServicio
     {
         private readonly IClientesRepositorio _clienteRepositorio;
-        public ClientesServicio(IClientesRepositorio clientesRepositorio)
+        private readonly IUnitOfWork _unitOfWork;
+        public ClientesServicio(IClientesRepositorio clientesRepositorio, IUnitOfWork unitOfWork)
         {
             _clienteRepositorio = clientesRepositorio;
+            _unitOfWork = unitOfWork;
         }
         public void Agregar(ClienteCreateDto clienteCreateDto)
         {
@@ -23,6 +27,7 @@ namespace JVMGYM.Servicio
             try
             {
                 _clienteRepositorio.Agregar(clientes);
+                _unitOfWork.SaveChanges();
             }
             catch (Exception ex)
             {
@@ -39,6 +44,7 @@ namespace JVMGYM.Servicio
                 throw new ArgumentException("Cliente ya existente");
             }
             _clienteRepositorio.Editar(clientes);
+            _unitOfWork.SaveChanges();
         }
         public void Eliminar(int clienteId)
         {
@@ -55,6 +61,7 @@ namespace JVMGYM.Servicio
             try
             {
                 _clienteRepositorio.Eliminar(clienteId);
+                _unitOfWork.SaveChanges();
             }
             catch (Exception ex)
             {
@@ -73,13 +80,59 @@ namespace JVMGYM.Servicio
                 throw new ArgumentException("El ID del cliente debe ser un entero mayor a cero.", nameof(id));
             Cliente? cliente = _clienteRepositorio.ObtenerPorId(id);
             if (cliente is null) throw new ArgumentException(nameof(id), $"Id {id} no encontrado");
-            ClienteEditDto clienteEditDto = cliente.ToEditDto();         
+            ClienteEditDto clienteEditDto = cliente.ToEditDto();
             return clienteEditDto;
+        }
+
+        public List<ClientesListDto> ObtenerDatosCombo()
+        {
+            var lista = _clienteRepositorio.ObtenerTodos().Select(c => c.ToListDto()).ToList();
+            lista.Insert(0, new ClientesListDto
+            {
+                IdCliente = 0,
+                Nombre = "Seleccione"
+            });
+            return lista;
+
         }
 
         public List<ClientesListDto> ObtenerTodos()
         {
             return _clienteRepositorio.ObtenerTodos().Select(c => c.ToListDto()).ToList();
         }
+
+        public ResultadoPaginacionDto<ClientesListDto> ObtenerPagina(int paginaActual, 
+            int cantidadPorPagina, bool? filtroActivo = null, string? textoBuscar = null)
+        {
+            var resultado = _clienteRepositorio.ObtenerPagina(paginaActual,
+                cantidadPorPagina, filtroActivo, textoBuscar);
+            var listaDto = resultado.lista
+                    .Select(c => c.ToListDto()).ToList();
+            return new ResultadoPaginacionDto<ClientesListDto>
+            {
+                Items = listaDto,
+                TotalRegistros = resultado.cantidadRegistros,
+                CantidadPorPagina = cantidadPorPagina,
+                PaginaActual = paginaActual
+            };
+        }
+        public ClienteDetailDto? ObtenerPorId(int idCliente)
+        {
+            var cliente = _clienteRepositorio.ObtenerPorId(idCliente);
+            if (cliente is null)
+                throw new KeyNotFoundException($"El cliente ID {idCliente} no fue encontrada");
+            return cliente.ToDetailDto();
+
+        }
+        public BindingList<ClienteMembresiaListDto> ObtenerMembresiasPorCliente(int idCliente)
+        {
+            if (idCliente <= 0)
+                throw new ArgumentOutOfRangeException("El ID del cliente debe ser mayor a cero.");
+            var membresias = _clienteRepositorio.ObtenerMembresiasPorCliente(idCliente)
+                .Select(cm => cm.ToListDto())
+                .ToList();
+            return new BindingList<ClienteMembresiaListDto>(membresias);
+        }
+
     }
 }

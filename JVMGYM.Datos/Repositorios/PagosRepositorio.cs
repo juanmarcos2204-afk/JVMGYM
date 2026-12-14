@@ -1,54 +1,43 @@
-﻿using JVMGYM.Datos.Interfaces;
+using JVMGYM.Datos.Interfaces;
 using JVMGYM.Entidades;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using Microsoft.EntityFrameworkCore;
 
 namespace JVMGYM.Datos.Repositorios
 {
-    public class PagosRepositorio : IPagosRepositorio
+    public class PagosRepositorio : Repositorio<Pago>, IPagosRepositorio
     {
-        private readonly AppDbContext _context;
-        public PagosRepositorio(AppDbContext context)
+        public PagosRepositorio(AppDbContext context) : base(context)
         {
-            _context = context;
         }
 
-        public void Agregar(Pago pagos)
-        {
-            _context.Add(pagos);
-            _context.SaveChanges();
-        }
-
-        public void Editar(Pago pagos)
-        {
-            var pagosEnDb = _context.Pagos.Find(pagos.IdPago);
-            if (pagosEnDb is null) throw new KeyNotFoundException($"No se encuentra un pago con ID: {pagos.IdPago}");
-            pagosEnDb.IdCliente = pagos.IdCliente;
-            pagosEnDb.IdMetodoPago = pagos.IdMetodoPago;
-            pagosEnDb.Fecha = pagos.Fecha;
-
-            _context.SaveChanges();
-        }
-
-        public void Eliminar(int pagosId)
-        {
-            var pagosEnDb = _context.Pagos.Find(pagosId);
-            if (pagosEnDb is null) throw new KeyNotFoundException($"No se encuentra un pago con ID: {pagosId}");
-            _context.Remove(pagosEnDb);
-            _context.SaveChanges();
-        }
-
-        public Pago? ObtenerPorId(int id)
+        public override List<Pago> ObtenerTodos()
         {
             return _context.Pagos
-                    .FirstOrDefault(p => p.IdPago == id);
-
+                .Include(p => p.Clientes)
+                .Include(p => p.MetodosDePago)
+                .ToList();
         }
 
-        public List<Pago> ObtenerTodos()
+        public (List<Pago> lista, int cantidadRegistros) ObtenerPagina(int paginaActual,
+            int cantidadPorPagina, bool? filtroActivo = null, string? textoBuscar = null)
         {
-            return _context.Pagos .ToList();
+            IQueryable<Pago> query = _context.Pagos
+                .Include(p => p.Clientes)
+                .Include(p => p.MetodosDePago)
+                .AsNoTracking();
+            if (!string.IsNullOrWhiteSpace(textoBuscar))
+            {
+                query = query.Where(p => p.Clientes.Nombre.Contains(textoBuscar)
+                    || p.Clientes.Apellido.Contains(textoBuscar)
+                    || p.MetodosDePago.Nombre.Contains(textoBuscar));
+            }
+            var cantidad = query.Count();
+            var lista = query
+                .OrderByDescending(p => p.Fecha).ThenBy(p => p.IdPago)
+                .Skip(cantidadPorPagina * (paginaActual - 1))
+                .Take(cantidadPorPagina)
+                .ToList();
+            return (lista, cantidad);
         }
     }
 }
