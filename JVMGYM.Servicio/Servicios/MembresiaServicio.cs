@@ -1,7 +1,5 @@
 ﻿using JVMGYM.Datos.Interfaces;
-using JVMGYM.Datos.Repositorios;
 using JVMGYM.Entidades;
-using JVMGYM.Servicio.Dtos.Clientes;
 using JVMGYM.Servicio.Dtos.Membresias;
 using JVMGYM.Servicio.DTOs.Paginación;
 using JVMGYM.Servicio.Interfaces;

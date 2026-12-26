@@ -1,5 +1,4 @@
 using JVMGYM.Entidades;
-using JVMGYM.Servicio.Dtos.Metodos_de_pago;
 using JVMGYM.Servicio.Dtos.Pagos;
 
 namespace JVMGYM.Servicio.Mapeadores

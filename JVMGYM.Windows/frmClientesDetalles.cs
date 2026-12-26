@@ -1,8 +1,6 @@
 ﻿using JVMGYM.Servicio.DTOs.Clientes;
 using JVMGYM.Servicio.Interfaces;
-using System;
 using System.ComponentModel;
-using System.Windows.Forms;
 
 namespace JVMGYM.Windows
 {

@@ -1,103 +1,137 @@
+// Punto de entrada. Coordina las vistas y los eventos, no implementa
+// cada formulario. Empezar a leer por este archivo y luego clientes.js.
+import { estado } from './datosDemo.js';
+import { seleccionar, escapar } from './utilidades.js';
+import { boton } from './componentes.js';
+import { botonTurno } from './reglasDemo.js';
+import { vistaInicio } from './inicio.js';
+import { vistaClientes, vistaNuevoCliente, registrarCliente } from './clientes.js';
+import { vistaAsistencias, registrarIngreso } from './asistencias.js';
+import {
+    vistaMembresias, vistaNuevoPlan, vistaCobro, actualizarCobro,
+    cambiarDatosCobro, guardarPlan, cobrarMembresia
+} from './membresias.js';
+import { vistaPagos } from './pagos.js';
+import { vistaVentas, cambiarCantidad, cambiarDatosVenta, confirmarVenta } from './ventas.js';
+import { vistaInventario, vistaNuevoProducto, guardarProducto } from './inventario.js';
+import { vistaCaja, vistaArqueo, actualizarDiferencia, confirmarTurno } from './caja.js';
+import { vistaConfiguracion, agregarDuracion, agregarMetodo } from './configuracion.js';
 
-(() => {
-    'use strict';
-    const $ = s => document.querySelector(s), view = $('#content'), today = new Date().toLocaleDateString('sv-SE');
-    $('.date').textContent = new Date().toLocaleDateString('es-AR', { dateStyle: 'long' });
-    const clock = () => new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
-    const offset = n => { let d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString('sv-SE') };
-    const money = n => new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 }).format(n);
-    const e = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const fmt = s => s ? s.split('-').reverse().join('/') : '—';
-    let clients = [{ id: 1, name: 'Martina López', dni: '40.123.456', plan: 1, end: offset(5) }, { id: 2, name: 'Tomás Benítez', dni: '42.876.123', plan: 1, end: offset(2) }, { id: 3, name: 'Lucía Fernández', dni: '41.230.098', plan: 2, end: offset(45) }, { id: 4, name: 'Santiago Díaz', dni: '39.450.231', plan: 1, end: offset(-3) }];
-    let plans = [{ id: 1, name: 'Pase mensual', price: 32000, days: 30 }, { id: 2, name: 'Pase trimestral', price: 85000, days: 90 }, { id: 3, name: 'Pase semanal', price: 12000, days: 7 }];
-    let products = [{ id: 1, name: 'Agua mineral 500 ml', category: 'Bebidas', price: 1500, stock: 24 }, { id: 2, name: 'Bebida isotónica', category: 'Bebidas', price: 2800, stock: 14 }, { id: 3, name: 'Shaker 600 ml', category: 'Accesorios', price: 9500, stock: 8 }, { id: 4, name: 'Barra de cereal', category: 'Alimentos', price: 2200, stock: 5 }];
-    let payments = [{ client: 'Martina López', concept: 'Pase mensual', method: 'Efectivo', amount: 32000, date: today }, { client: 'Lucía Fernández', concept: 'Pase trimestral', method: 'Transferencia', amount: 85000, date: today }], sales = [], cart = {}, open = true, base = 20000, methods = ['Efectivo', 'Transferencia', 'Tarjeta'], durations = [7, 30, 90], page = 'home', notice = '', chosenClient = null, saleClient = '', saleMethod = 'Efectivo';
-    let shift = 1, started = clock(), history = [], visits = [];
-    const current = () => [...payments, ...sales].filter(x => (x.shift || 1) === shift).sort((a, b) => (b.seq || 0) - (a.seq || 0));
-    const revenue = () => sum(current());
-    const byMethod = m => sum(current().filter(x => x.method === m));
-    const toggle = () => btn(open ? 'Cerrar turno' : 'Abrir turno', 'toggleCash', 'primary');
-    const names = { visits: 'Asistencias', balance: 'Caja / Turno', home: 'Inicio', clients: 'Clientes', newClient: 'Clientes / Nuevo cliente', plans: 'Membresías', charge: 'Membresías / Cobrar', newPlan: 'Membresías / Nuevo plan', payments: 'Pagos', sales: 'Ventas', inventory: 'Inventario', newProduct: 'Inventario / Nuevo producto', cash: 'Caja', settings: 'Configuración' };
-    const nextId = arr => Math.max(0, ...arr.map(x => x.id)) + 1;
-    const sum = a => a.reduce((t, p) => t + p.amount, 0);
-    const cashTotal = () => base + byMethod('Efectivo');
-    const planName = id => plans.find(p => p.id === id)?.name || 'Sin membresía';
-    const active = c => c.end && c.end >= today;
-    const status = c => '<span class="status ' + (active(c) ? '' : 'off') + '"><span class="dot"></span>' + (!c.end ? 'Sin plan' : active(c) ? 'Vigente' : 'Vencida') + '</span>';
-    const btn = (t, a, cls = '') => '<button type="button" class="btn ' + cls + '" data-action="' + a + '">' + t + '</button>';
-    const row = (t, a) => '<button type="button" class="row-btn" data-action="' + a + '">' + t + '</button>';
-    const heading = (t, s, a = '') => '<div class="heading"><div><h1>' + t + '</h1><div class="muted">' + s + '</div></div>' + a + '</div>';
-    const panel = (t, b, a = '') => '<div class="panel"><div class="panel-head"><h2>' + t + '</h2>' + a + '</div>' + b + '</div>';
-    const metric = (t, v, i, s = '') => '<div class="metric"><div class="label">' + t + '<span>' + i + '</span></div><strong>' + v + '</strong><div class="muted">' + s + '</div></div>';
-    const action = (t, s, a, i) => '<button class="action" type="button" data-action="' + a + '"><span class="icon">' + i + '</span><span><b>' + t + '</b><small>' + s + '</small></span><span class="arrow">›</span></button>';
-    const table = (h, r) => '<div class="table-wrap"><table><thead><tr>' + h.map(x => '<th>' + x + '</th>').join('') + '</tr></thead><tbody>' + r.map(x => '<tr>' + x.map(y => '<td>' + y + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
-    const opt = (v, l, sel = false) => '<option value="' + e(v) + '"' + (sel ? ' selected' : '') + '>' + e(l) + '</option>';
-    const field = (t, n, type = 'text', req = true) => '<label class="field">' + t + '<input name="' + n + '" type="' + type + '" ' + (req ? 'required' : '') + '></label>';
-    const num = (t, n, min = 0) => '<label class="field">' + t + '<input name="' + n + '" type="number" min="' + min + '" step="1" required></label>';
-    const method = (v = 'Efectivo') => '<label class="field">Método de pago<select name="method">' + methods.map(m => opt(m, m, m === v)).join('') + '</select></label>';
-    const search = t => '<div class="toolbar"><input id="search" class="search" placeholder="' + t + '" aria-label="' + t + '"></div>';
-    function go(p) { page = p; render(); window.scrollTo(0, 0) }
-    const line = (k, v) => '<div class="line"><span class="muted">' + e(k) + '</span><b>' + money(v) + '</b></div>';
-    const breakdown = () => methods.map(m => line(m, byMethod(m))).join('') + line('Fondo inicial', base) + line('Efectivo esperado', cashTotal());
-    const nextStart = c => active(c) ? endDate(c.end, 2) : today;
-    function render() {
-        $('#breadcrumb').textContent = names[page]; const activePage = { newClient: 'clients', charge: 'plans', newPlan: 'plans', newProduct: 'inventory' }[page] || page;
-        document.querySelectorAll('[data-page]').forEach(b => { b.classList.toggle('selected', b.dataset.page === activePage); b.setAttribute('aria-current', b.dataset.page === activePage ? 'page' : 'false') });
-        $('#cashstatus').className = 'status' + (open ? '' : ' off'); $('#cashstatus').innerHTML = '<span class="dot"></span> Caja ' + (open ? 'abierta' : 'cerrada');
-        let h = '';
-        if (page === 'home') {
-            h = heading('Resumen del turno', 'Turno #' + shift + ' · ' + (open ? 'Abierto desde las ' + started : 'Cerrado'), toggle()) + '<div class="metrics">' + metric('Clientes', clients.length, '♙', clients.filter(active).length + ' con plan vigente') + metric('Recaudado en el turno', money(revenue()), '＄', current().length + ' operaciones') + metric('Membresías', money(sum(current().filter(x => x.concept))), '▤', 'Ventas: ' + money(sum(current().filter(x => x.items)))) + metric('Efectivo esperado', money(cashTotal()), '▥', open ? 'Turno abierto' : 'Turno cerrado') + '</div><div class="split">' + panel('Acciones rápidas', '<div class="action-list">' + action('Registrar cliente', 'Dar de alta a un nuevo socio', 'newClient', '＋') + action('Cobrar membresía', 'Asignar o renovar un plan', 'charge', '▤') + action('Registrar ingreso', 'Verificar el pase del socio', 'visits', '↳') + action('Nueva venta', 'Vender productos del gimnasio', 'sales', '▱') + '</div>') + panel('Caja del turno', '<div class="muted">Total recaudado · Sin fondo inicial</div><div class="amount">' + money(revenue()) + '</div>' + breakdown() + btn('Ver caja y movimientos', 'cash', 'full')) + '</div>' + panel('Próximos vencimientos', table(['Cliente', 'Membresía', 'Vence', ''], clients.filter(c => c.end).sort((a, b) => a.end.localeCompare(b.end)).slice(0, 3).map(c => [e(c.name), e(planName(c.plan)), fmt(c.end), row('Renovar', 'charge:' + c.id)])));
-        } else if (page === 'visits') {
-            h = heading('Asistencias', 'Ingresos registrados en la sesión') + panel('Registrar ingreso', '<form id="visit-form"><label class="field">Cliente<select name="client">' + clients.map(c => opt(c.id, c.name + ' · ' + (active(c) ? 'Vigente' : 'Sin pase vigente'))).join('') + '</select></label><button class="btn primary">Registrar ingreso</button></form>') + '<div class="gap"></div>' + panel('Últimos ingresos', visits.length ? table(['Hora', 'Cliente', 'Plan'], visits) : 'Todavía no hay ingresos.');
-        } else if (page === 'clients') {
-            h = heading('Clientes', 'Registro y estado de socios', btn('+ Nuevo cliente', 'newClient', 'primary')) + panel('Listado de clientes', search('Buscar por nombre o DNI') + table(['Cliente', 'DNI', 'Membresía', 'Estado', ''], clients.map(c => [e(c.name), e(c.dni), e(planName(c.plan)), status(c), row('Cobrar', 'charge:' + c.id)])));
-        } else if (page === 'newClient') {
-            h = heading('Nuevo cliente', 'Ingresá los datos del socio') + '<div class="form-wrap">' + panel('Datos personales', '<form id="client-form"><div class="two">' + field('Nombre', 'name') + field('Apellido', 'surname') + field('DNI', 'dni') + field('Teléfono', 'phone', 'tel', false) + '</div>' + field('Domicilio (opcional)', 'address', 'text', false) + '<div class="form-actions">' + btn('Cancelar', 'clients') + '<button type="submit" class="btn" value="save">Guardar cliente</button><button type="submit" class="btn primary" value="charge">Guardar y cobrar</button></div></form>') + '</div>';
-        } else if (page === 'plans') {
-            h = heading('Membresías', 'Planes y renovaciones', btn('Cobrar membresía', 'charge', 'primary')) + panel('Planes disponibles', table(['Plan', 'Duración', 'Precio'], plans.map(p => [e(p.name), p.days + ' días', money(p.price)])), btn('+ Nueva membresía', 'newPlan', 'primary')) + '<div class="gap"></div>' + panel('Membresías de clientes', table(['Socio', 'Plan', 'Vencimiento', 'Estado', ''], clients.map(c => [e(c.name), e(planName(c.plan)), fmt(c.end), status(c), row('Cobrar', 'charge:' + c.id)])));
-        } else if (page === 'newPlan') {
-            h = heading('Nueva membresía', 'Definí la duración y el precio') + '<div class="form-wrap">' + panel('Datos del plan', '<form id="plan-form">' + field('Nombre', 'name') + '<div class="two"><label class="field">Duración en días<input type="number" name="days" min="1" max="3650" required value="30" list="terms"><datalist id="terms">' + durations.map(d => opt(d, d + ' días')).join('') + '</datalist></label>' + num('Precio (ARS)', 'price', 1) + '</div><div class="form-actions">' + btn('Cancelar', 'plans') + '<button class="btn primary" type="submit">Guardar plan</button></div></form>') + '</div>';
-        } else if (page === 'charge') {
-            let c = clients.find(x => x.id === chosenClient) || clients[0];
-            h = heading('Cobrar membresía', 'Asignar un plan o renovar la cuota') + '<div class="form-wrap">' + panel('Datos de la operación', '<form id="charge-form"><label class="field">Cliente<select name="client">' + clients.map(x => opt(x.id, x.name, x.id === c?.id)).join('') + '</select></label><label class="field">Plan<select name="plan">' + plans.map(p => opt(p.id, p.name + ' · ' + money(p.price), p.id === (c?.plan || 1))).join('') + '</select></label><div class="two"><label class="field">Inicio de la membresía<input name="start" type="date" min="' + nextStart(c) + '" value="' + nextStart(c) + '" required></label>' + method() + '</div><div class="line"><span>Vencimiento calculado</span><b id="expiry">—</b></div><div class="total"><span>Total a cobrar</span><strong id="charge-total">—</strong></div>' + (!open ? '<div class="warning">Abrí la caja antes de registrar el cobro.</div>' : '') + '<div class="form-actions">' + btn('Cancelar', 'plans') + '<button type="submit" class="btn primary" ' + (!open ? 'disabled' : '') + '>Confirmar cobro</button></div></form>') + '</div>';
-        } else if (page === 'payments') {
-            h = heading('Pagos', 'Historial de cobros de membresías', btn('Registrar pago', 'charge', 'primary')) + panel('Cobros registrados', table(['Fecha', 'Cliente', 'Concepto', 'Método', 'Importe'], payments.slice().reverse().map(p => [fmt(p.date), e(p.client), e(p.concept), e(p.method), money(p.amount)])));
-        } else if (page === 'sales') {
-            let items = Object.entries(cart).filter(([, q]) => q > 0).map(([id, q]) => ({ p: products.find(p => p.id === +id), q })), total = items.reduce((s, x) => s + x.p.price * x.q, 0);
-            h = heading('Nueva venta', 'Punto de venta de productos', btn('Inventario', 'inventory')) + '<div class="pos">' + panel('Productos', search('Buscar producto') + products.map(p => '<div class="product" data-filter="' + e(p.name.toLowerCase()) + '"><div><b>' + e(p.name) + '</b><div class="muted">Stock: ' + p.stock + ' · ' + money(p.price) + '</div></div><button class="btn small" data-action="add:' + p.id + '" ' + ((cart[p.id] || 0) >= p.stock ? 'disabled' : '') + '>+ Agregar</button></div>').join('')) + panel('Venta actual', (items.length ? items.map(({ p, q }) => '<div class="cart-item"><div><b>' + e(p.name) + '</b><div class="muted">' + money(p.price * q) + '</div></div><div class="quantity"><button data-action="subtract:' + p.id + '" aria-label="Quitar unidad">−</button>' + q + '<button data-action="add:' + p.id + '" aria-label="Sumar unidad" ' + (q >= p.stock ? 'disabled' : '') + '>+</button></div></div>').join('') : '<div class="empty">Agregá un producto para empezar.</div>') + '<form id="sale-form"><label class="field">Cliente (opcional)<select name="client">' + opt('', 'Consumidor final', saleClient === '') + clients.map(c => opt(c.id, c.name, saleClient === String(c.id))).join('') + '</select></label>' + method(saleMethod) + '<div class="total"><span>Total</span><strong>' + money(total) + '</strong></div>' + (!open ? '<div class="warning">La caja está cerrada.</div>' : '') + '<button class="btn primary full" type="submit" ' + (!open || !items.length ? 'disabled' : '') + '>Confirmar venta</button></form>') + '</div>' + (sales.length ? '<div class="gap"></div>' + panel('Ventas recientes', table(['Cliente', 'Productos', 'Método', 'Total'], sales.slice().reverse().map(s => [e(s.client), e(s.items), e(s.method), money(s.amount)]))) : '');
-        } else if (page === 'inventory') {
-            h = heading('Inventario', 'Catálogo y disponibilidad de productos', btn('+ Nuevo producto', 'newProduct', 'primary')) + panel('Productos', search('Buscar producto') + table(['Producto', 'Categoría', 'Precio', 'Stock', 'Estado'], products.map(p => [e(p.name), e(p.category), money(p.price), p.stock + ' un.', p.stock <= 5 ? '<span class="status off">Stock bajo</span>' : '<span class="status">Disponible</span>'])));
-        } else if (page === 'newProduct') {
-            h = heading('Nuevo producto', 'Sumá artículos al catálogo') + '<div class="form-wrap">' + panel('Datos del producto', '<form id="product-form">' + field('Nombre', 'name') + field('Categoría', 'category') + '<div class="two">' + num('Precio de venta (ARS)', 'price', 1) + num('Stock inicial', 'stock') + '</div><div class="form-actions">' + btn('Cancelar', 'inventory') + '<button type="submit" class="btn primary">Guardar producto</button></div></form>') + '</div>';
-        } else if (page === 'balance') {
-            h = heading(open ? 'Cerrar turno #' + shift : 'Abrir turno #' + (shift + 1), open ? 'Contá el efectivo físico, incluido el fondo inicial.' : 'Los movimientos anteriores quedan en el historial.') + '<div class="form-wrap">' + panel(open ? 'Arqueo de caja' : 'Fondo de apertura', '<form id="balance-form">' + (open ? breakdown() : '') + num(open ? 'Efectivo contado (ARS)' : 'Fondo inicial (ARS)', 'value') + '<div id="diff" aria-live="polite"></div><div class="form-actions">' + btn('Cancelar', 'cash') + '<button class="btn primary">' + (open ? 'Confirmar cierre' : 'Confirmar apertura') + '</button></div></form>') + '</div>';
-        } else if (page === 'cash') {
-            h = heading('Caja', 'Turno #' + shift + ' · ' + (open ? 'Abierto desde ' + started : 'Cerrado'), toggle()) + '<div class="metrics">' + metric('Recaudado', money(revenue()), '＄') + metric('Membresías', money(sum(current().filter(x => x.concept))), '▤') + metric('Ventas', money(sum(current().filter(x => x.items))), '▱') + metric('Efectivo esperado', money(cashTotal()), '＄') + '</div><div class="split">' + panel('Movimientos del turno', current().length ? table(['Concepto', 'Cliente', 'Medio', 'Importe'], current().map(p => [e(p.concept || p.items), e(p.client), e(p.method), money(p.amount)])) : 'Sin movimientos') + panel('Resumen por medio de pago', breakdown()) + '</div>' + panel('Historial de cierres', history.length ? table(['Turno', 'Horario', 'Fondo', 'Recaudado', 'Esperado', 'Contado', 'Diferencia'], history) : 'Todavía no se cerraron turnos.');
-        } else {
-            h = heading('Configuración', 'Parámetros del sistema') + '<div class="split">' + panel('Duración de membresías', '<div class="tags">' + durations.map(d => '<span class="tag">' + d + ' días</span>').join('') + '</div><form id="duration-form" style="margin-top:15px">' + num('Nueva duración (días)', 'days', 1) + '<button type="submit" class="btn">Agregar duración</button></form>') + panel('Métodos de pago', '<div class="tags">' + methods.map(m => '<span class="tag">' + e(m) + '</span>').join('') + '</div><form id="method-form" style="margin-top:15px">' + field('Nuevo método', 'name') + '<button type="submit" class="btn">Agregar método</button></form>') + '</div>';
-        }
-        if (!open && ['sales', 'charge'].includes(page)) h = '<div class="notice">Abrí el turno para registrar cobros. ' + toggle() + '</div>' + h;
-        view.innerHTML = (page === 'home' ? '' : '<div style="margin-bottom:16px">' + btn('← Volver al inicio', 'home') + '</div>') + (notice ? '<div class="notice" role="status">' + e(notice) + '</div>' : '') + h + '<div class="foot">Demostración con datos ficticios. Los cambios se pierden al recargar.</div>'; notice = ''; if (page === 'charge') updateCharge();
-    }
-    function endDate(start, days) { const d = new Date(start + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + days - 1); return d.toISOString().slice(0, 10) }
-    function updateCharge() { const f = $('#charge-form'); if (!f) return; const p = plans.find(p => p.id === +f.elements.plan.value); if (!p) return; $('#charge-total').textContent = money(p.price); $('#expiry').textContent = f.elements.start.value ? fmt(endDate(f.elements.start.value, p.days)) : '—' }
-    document.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b || b.disabled) return; if (b.dataset.page) { chosenClient = null; go(b.dataset.page); return } if (!b.dataset.action) return; let [a, id] = b.dataset.action.split(':'); if (names[a]) { if (a === 'charge') chosenClient = id ? +id : null; go(a); return } if (a === 'add') { let p = products.find(p => p.id === +id); if (p && (cart[id] || 0) < p.stock) cart[id] = (cart[id] || 0) + 1; render() } else if (a === 'subtract') { cart[id] = Math.max(0, (cart[id] || 0) - 1); render() } else if (a === 'toggleCash') { go('balance') } });
-    document.addEventListener('input', ev => { if (ev.target.name === 'value' && open) $('#diff').textContent = 'Diferencia: ' + money(+ev.target.value - cashTotal()); if (ev.target.id === 'search') { const q = ev.target.value.toLowerCase(); view.querySelectorAll('tbody tr,[data-filter]').forEach(r => r.hidden = !(r.dataset.filter || r.textContent.toLowerCase()).includes(q)) } if (ev.target.closest('#charge-form')) { if (ev.target.name === 'client') { let c = clients.find(c => c.id === +ev.target.value), f = ev.target.form.elements; f.start.value = f.start.min = nextStart(c); f.plan.value = c.plan || 1 } updateCharge() } });
-    document.addEventListener('change', ev => { if (ev.target.closest('#charge-form')) { if (ev.target.name === 'client') { let c = clients.find(c => c.id === +ev.target.value), f = ev.target.form.elements; f.start.value = f.start.min = nextStart(c); f.plan.value = c.plan || 1 } updateCharge() }; if (ev.target.closest('#sale-form')) { saleClient = $('#sale-form').elements.client.value; saleMethod = $('#sale-form').elements.method.value } });
-    document.addEventListener('submit', ev => {
-        ev.preventDefault(); const f = ev.target, d = Object.fromEntries(new FormData(f));
-        if (f.id === 'balance-form') {
-            if (open) { history.unshift([shift, started + ' – ' + clock(), money(base), money(revenue()), money(cashTotal()), money(+d.value), money(+d.value - cashTotal())]); open = false; notice = 'Turno cerrado. Diferencia: ' + money(+d.value - cashTotal()) }
-            else { shift++; started = clock(); base = +d.value; open = true; notice = 'Turno abierto.' }
-            go('cash')
-        } else if (f.id === 'visit-form') { let c = clients.find(c => c.id === +d.client); if (active(c)) { visits.unshift([clock(), e(c.name), e(planName(c.plan))]); notice = 'Ingreso registrado.' } else notice = 'El cliente necesita un pase vigente.'; render() }
-        else if (f.id === 'client-form') { if (clients.some(c => c.dni.replace(/\D/g, '') === d.dni.replace(/\D/g, ''))) { notice = 'Ya existe un cliente con ese DNI.'; render(); return } let c = { id: nextId(clients), name: (d.name + ' ' + d.surname).trim(), dni: d.dni, phone: d.phone, address: d.address, plan: null, end: null }; clients.push(c); notice = 'Cliente registrado correctamente.'; if (ev.submitter?.value === 'charge') { chosenClient = c.id; go('charge') } else go('clients') }
-        else if (f.id === 'charge-form') { if (!open) return; let p = plans.find(p => p.id === +d.plan), c = clients.find(c => c.id === +d.client); if (!p || !c) return; c.plan = p.id; c.end = endDate(d.start, p.days); payments.push({ shift, seq: payments.length + sales.length, client: c.name, concept: p.name, method: d.method, amount: p.price, date: today }); notice = 'Cobro registrado. Membresía vigente hasta el ' + fmt(c.end) + '.'; go('payments') }
-        else if (f.id === 'sale-form') { if (!open) return; let items = Object.entries(cart).filter(([, q]) => q > 0); if (!items.length) return; let amount = 0, labels = []; for (let [id, q] of items) { let p = products.find(p => p.id === +id); p.stock -= q; amount += p.price * q; labels.push(q + ' × ' + p.name) } sales.push({ shift, seq: payments.length + sales.length, client: clients.find(c => c.id === +d.client)?.name || 'Consumidor final', items: labels.join(', '), amount, method: d.method, date: today }); cart = {}; saleClient = ''; notice = 'Venta registrada. Stock y caja actualizados.'; render() }
-        else if (f.id === 'product-form') { products.push({ id: nextId(products), name: d.name, category: d.category, price: +d.price, stock: +d.stock }); notice = 'Producto agregado al catálogo.'; go('inventory') }
-        else if (f.id === 'plan-form') { if (!d.name.trim() || plans.some(p => p.name.toLowerCase() === d.name.trim().toLowerCase())) { notice = 'Ingresá un nombre de plan distinto.'; render(); return } if (!durations.includes(+d.days)) durations.push(+d.days); plans.push({ id: nextId(plans), name: d.name.trim(), price: +d.price, days: +d.days }); notice = 'Plan agregado.'; go('plans') }
-        else if (f.id === 'duration-form') { if (!durations.includes(+d.days)) durations.push(+d.days); render() }
-        else if (f.id === 'method-form') { const name = d.name.trim(); if (name && !methods.includes(name)) methods.push(name); render() }
+const contenido = seleccionar('#content');
+
+// Cada clave coincide con los atributos data-page y data-action del HTML.
+const paginas = {
+    home: { titulo: 'Inicio', vista: vistaInicio },
+    clients: { titulo: 'Clientes', vista: vistaClientes },
+    newClient: { titulo: 'Clientes / Nuevo cliente', vista: vistaNuevoCliente, menu: 'clients' },
+    plans: { titulo: 'Membresías', vista: vistaMembresias },
+    newPlan: { titulo: 'Membresías / Nuevo plan', vista: vistaNuevoPlan, menu: 'plans' },
+    charge: { titulo: 'Membresías / Cobrar', vista: vistaCobro, menu: 'plans' },
+    visits: { titulo: 'Asistencias', vista: vistaAsistencias },
+    payments: { titulo: 'Pagos', vista: vistaPagos },
+    sales: { titulo: 'Ventas', vista: vistaVentas },
+    inventory: { titulo: 'Inventario', vista: vistaInventario },
+    newProduct: { titulo: 'Inventario / Nuevo producto', vista: vistaNuevoProducto, menu: 'inventory' },
+    cash: { titulo: 'Caja', vista: vistaCaja },
+    balance: { titulo: 'Caja / Turno', vista: vistaArqueo },
+    settings: { titulo: 'Configuración', vista: vistaConfiguracion }
+};
+
+function navegar(pagina) {
+    if (!Object.hasOwn(paginas, pagina)) return;
+    estado.pagina = pagina;
+    renderizar();
+    window.scrollTo(0, 0);
+}
+
+function renderizar() {
+    const pagina = paginas[estado.pagina];
+    seleccionar('#breadcrumb').textContent = pagina.titulo;
+    const menuActivo = pagina.menu || estado.pagina;
+
+    document.querySelectorAll('[data-page]').forEach(b => {
+        const seleccionado = b.dataset.page === menuActivo;
+        b.classList.toggle('selected', seleccionado);
+        b.setAttribute('aria-current', seleccionado ? 'page' : 'false');
     });
-    render();
-})();
+
+    const caja = seleccionar('#cashstatus');
+    caja.className = 'status' + (estado.cajaAbierta ? '' : ' off');
+    caja.innerHTML = '<span class="dot"></span> Caja ' + (estado.cajaAbierta ? 'abierta' : 'cerrada');
+
+    const volver = estado.pagina === 'home' ? '' :
+        `<div style="margin-bottom:16px">${boton('← Volver al inicio', 'home')}</div>`;
+    const aviso = estado.aviso ? `<div class="notice" role="status">${escapar(estado.aviso)}</div>` : '';
+    const advertencia = !estado.cajaAbierta && ['sales', 'charge'].includes(estado.pagina) ?
+        `<div class="notice">Abrí el turno para registrar cobros. ${botonTurno()}</div>` : '';
+
+    contenido.innerHTML = volver + aviso + advertencia + pagina.vista() +
+        '<div class="foot">Demostración con datos ficticios. Los cambios se pierden al recargar.</div>';
+    estado.aviso = '';
+    if (estado.pagina === 'charge') actualizarCobro();
+}
+
+// Delegación: un solo listener atiende los botones creados al renderizar.
+document.addEventListener('click', evento => {
+    const b = evento.target.closest('button');
+    if (!b || b.disabled) return;
+
+    if (b.dataset.page) {
+        estado.clienteElegido = null;
+        navegar(b.dataset.page);
+        return;
+    }
+
+    if (!b.dataset.action) return;
+    const [accion, id] = b.dataset.action.split(':');
+
+    if (Object.hasOwn(paginas, accion)) {
+        if (accion === 'charge') estado.clienteElegido = id ? Number(id) : null;
+        navegar(accion);
+        return;
+    }
+
+    if (accion === 'add') cambiarCantidad(id, 1, renderizar);
+    else if (accion === 'subtract') cambiarCantidad(id, -1, renderizar);
+    else if (accion === 'toggleCash') navegar('balance');
+});
+
+document.addEventListener('input', evento => {
+    const campo = evento.target;
+    if (campo.name === 'value' && estado.cajaAbierta) actualizarDiferencia(campo.value);
+    if (campo.id === 'search') {
+        const consulta = campo.value.toLowerCase();
+        contenido.querySelectorAll('tbody tr,[data-filter]').forEach(fila => {
+            fila.hidden = !(fila.dataset.filter || fila.textContent.toLowerCase()).includes(consulta);
+        });
+    }
+    if (campo.closest('#charge-form')) cambiarDatosCobro(campo);
+});
+
+document.addEventListener('change', evento => {
+    if (evento.target.closest('#charge-form')) cambiarDatosCobro(evento.target);
+    if (evento.target.closest('#sale-form')) cambiarDatosVenta(evento.target.form);
+});
+
+// Cada formulario delega su acción a su propio módulo.
+const accionesFormulario = {
+    'client-form': e => registrarCliente(e, navegar, renderizar),
+    'visit-form': e => registrarIngreso(e, renderizar),
+    'plan-form': e => guardarPlan(e, navegar, renderizar),
+    'charge-form': e => cobrarMembresia(e, navegar),
+    'sale-form': e => confirmarVenta(e, renderizar),
+    'product-form': e => guardarProducto(e, navegar),
+    'balance-form': e => confirmarTurno(e, navegar),
+    'duration-form': e => agregarDuracion(e, renderizar),
+    'method-form': e => agregarMetodo(e, renderizar)
+};
+
+document.addEventListener('submit', evento => {
+    const accion = accionesFormulario[evento.target.id];
+    if (!accion) return;
+    evento.preventDefault();
+    accion(evento);
+});
+
+seleccionar('.date').textContent = new Date().toLocaleDateString('es-AR', { dateStyle: 'long' });
+renderizar();

@@ -1,5 +1,4 @@
 ﻿using JVMGYM.Entidades;
-using JVMGYM.Servicio.Dtos.Clientes;
 using JVMGYM.Servicio.Dtos.Membresias;
 
 namespace JVMGYM.Servicio.Mapeadores
@@ -37,7 +36,7 @@ namespace JVMGYM.Servicio.Mapeadores
                 DuracionMembresia = membresia.DuracionMembresia!.Nombre
             };
         }
-        public static MembresiaCreateDto ToCreateDto (this MembresiaEditDto membresiaEditDto)
+        public static MembresiaCreateDto ToCreateDto(this MembresiaEditDto membresiaEditDto)
         {
             return new MembresiaCreateDto
             {
@@ -46,7 +45,7 @@ namespace JVMGYM.Servicio.Mapeadores
                 IdDuracionMembresia = membresiaEditDto.IdDuracionMembresia
             };
         }
-        public static MembresiaEditDto ToEditDto (this Membresia membresia)
+        public static MembresiaEditDto ToEditDto(this Membresia membresia)
         {
             return new MembresiaEditDto
             {

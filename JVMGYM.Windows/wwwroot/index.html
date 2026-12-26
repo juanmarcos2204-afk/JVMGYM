@@ -10,22 +10,36 @@
     <div class="window">
         <div class="shell">
             <aside class="side">
-                <div class="brand"><div class="logo">✦</div><div><strong>JVMGYM</strong><small>Gestión de gimnasio</small></div></div>
+                <div class="brand">
+                    <div class="logo">✦</div>
+                    <div><strong>JVMGYM</strong><small>Gestión de gimnasio</small></div>
+                </div>
                 <nav class="nav" aria-label="Menú principal">
                     <div class="group">Recepción</div>
                     <button data-page="home" class="selected"><span class="icon">⌂</span> Inicio</button>
                     <button data-page="clients"><span class="icon">♙</span> Clientes</button>
                     <button data-page="plans"><span class="icon">▤</span> Membresías</button>
-                    <button data-page="visits"><span class="icon">↳</span> Asistencias</button><button data-page="payments"><span class="icon">＄</span> Pagos</button>
+                    <button data-page="visits"><span class="icon">↳</span> Asistencias</button>
+                    <button data-page="payments"><span class="icon">＄</span> Pagos</button>
                     <div class="group">Comercio</div>
                     <button data-page="sales"><span class="icon">▱</span> Ventas</button>
                     <button data-page="inventory"><span class="icon">▣</span> Inventario</button>
                     <button data-page="cash"><span class="icon">▥</span> Caja</button>
-                </nav><div class="side-bottom"><button class="settings" data-page="settings"><span class="icon">⚙</span> Configuración</button><div class="beta">Demostración · Datos locales</div></div>
+                </nav>
+                <div class="side-bottom">
+                    <button class="settings" data-page="settings"><span class="icon">⚙</span> Configuración</button>
+                    <div class="beta">Demostración · Datos locales</div>
+                </div>
             </aside>
-            <main class="main"><header class="top"><strong id="breadcrumb">Inicio</strong><div class="top-right"><span class="date"></span><span id="cashstatus" class="status"></span></div></header><section class="content" id="content"></section></main>
+            <main class="main">
+                <header class="top">
+                    <strong id="breadcrumb">Inicio</strong>
+                    <div class="top-right"><span class="date"></span><span id="cashstatus" class="status"></span></div>
+                </header>
+                <section class="content" id="content"></section>
+            </main>
         </div>
     </div>
-    <script src="js/app.js"></script>
+    <script type="module" src="js/app.js"></script>
 </body>
 </html>

@@ -1,8 +1,5 @@
 ﻿using JVMGYM.Entidades;
 using JVMGYM.Servicio.Dtos.Duracion_Membresia;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace JVMGYM.Servicio.Mapeadores
 {
@@ -15,7 +12,7 @@ namespace JVMGYM.Servicio.Mapeadores
                 Nombre = duracionMembresiaCreateDto.Nombre,
             };
         }
-        public static DuracionMembresiaListDto ToListDto (this DuracionMembresia duracionMembresia)
+        public static DuracionMembresiaListDto ToListDto(this DuracionMembresia duracionMembresia)
         {
             return new DuracionMembresiaListDto
             {

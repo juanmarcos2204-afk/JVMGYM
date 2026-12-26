@@ -1,13 +1,6 @@
 ﻿using JVMGYM.Servicio.Dtos.Duracion_Membresia;
 using JVMGYM.Servicio.Dtos.Membresias;
 using JVMGYM.Servicio.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Text;
-using System.Windows.Forms;
 
 namespace JVMGYM.Windows
 {

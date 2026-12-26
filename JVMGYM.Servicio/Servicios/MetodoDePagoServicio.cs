@@ -1,5 +1,4 @@
 ﻿using JVMGYM.Datos.Interfaces;
-using JVMGYM.Datos.Repositorios;
 using JVMGYM.Entidades;
 using JVMGYM.Servicio.Dtos.Metodos_de_pago;
 using JVMGYM.Servicio.DTOs.Paginación;

@@ -2,14 +2,6 @@ using JVMGYM.Servicio.Dtos.Clientes;
 using JVMGYM.Servicio.Dtos.Metodos_de_pago;
 using JVMGYM.Servicio.Dtos.Pagos;
 using JVMGYM.Servicio.Interfaces;
-using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Text;
-using System.Windows.Forms;
 
 namespace JVMGYM.Windows
 {

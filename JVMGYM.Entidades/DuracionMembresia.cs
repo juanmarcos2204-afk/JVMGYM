@@ -30,7 +30,7 @@
                 _idDuracionMembresia = value;
             }
         }
-       
+
 
     }
 }

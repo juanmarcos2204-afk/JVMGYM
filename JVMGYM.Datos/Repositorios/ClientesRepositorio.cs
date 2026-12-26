@@ -1,7 +1,6 @@
 using JVMGYM.Datos.Interfaces;
 using JVMGYM.Entidades;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Query.Internal;
 
 namespace JVMGYM.Datos.Repositorios
 {
@@ -32,7 +31,7 @@ namespace JVMGYM.Datos.Repositorios
                 .ToList();
         }
 
-        public (List<Cliente> lista, int cantidadRegistros) ObtenerPagina(int paginaActual, int cantidadPorPagina, 
+        public (List<Cliente> lista, int cantidadRegistros) ObtenerPagina(int paginaActual, int cantidadPorPagina,
             bool? filtroActivo = null, string? textoBuscar = null)
         {
             IQueryable<Cliente> query = _context.Clientes.AsNoTracking();

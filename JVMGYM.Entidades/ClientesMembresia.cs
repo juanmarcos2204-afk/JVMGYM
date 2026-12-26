@@ -34,23 +34,27 @@
         public Membresia Membresias
         {
             get { return _membresias; }
-            set {
+            set
+            {
                 if (value is null)
                 {
                     throw new ArgumentNullException("La membresia no puede ser nula");
                 }
-                _membresias = value; }
+                _membresias = value;
+            }
         }
 
         public int IdMembresia
         {
             get { return _idMembresia; }
-            set {
+            set
+            {
                 if (value <= 0)
                 {
                     throw new ArgumentOutOfRangeException("El Id no puede ser igual o menor a cero");
                 }
-                _idMembresia = value; }
+                _idMembresia = value;
+            }
         }
 
         public Cliente Cliente

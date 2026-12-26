@@ -1,10 +1,4 @@
-﻿using JVMGYM.Entidades;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Text;
-
-namespace JVMGYM.Servicio.Dtos.Membresias
+﻿namespace JVMGYM.Servicio.Dtos.Membresias
 {
     public class MembresiaCreateDto
     {
