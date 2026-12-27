@@ -1,5 +1,5 @@
-﻿using JVMGYM.Servicio.Dtos.Clientes;
-using JVMGYM.Servicio.Interfaces;
+﻿using JVMGYM.Servicio.Interfaces;
+using JVMGYM.Servicio.Dtos.Clientes;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
@@ -11,13 +11,17 @@ namespace JVMGYM.Windows
     {
         private readonly WebView2 _webView;
         private readonly IServiceScopeFactory _scopeFactory;
+
+        private readonly JsonSerializerOptions _jsonOptions =
+            new JsonSerializerOptions(JsonSerializerDefaults.Web);
+
         public frmWeb(IServiceScopeFactory scopeFactory)
         {
             InitializeComponent();
+
             _scopeFactory = scopeFactory;
 
             _webView = new WebView2();
-
             _webView.Dock = DockStyle.Fill;
 
             Controls.Add(_webView);
@@ -33,51 +37,100 @@ namespace JVMGYM.Windows
             {
                 await _webView.EnsureCoreWebView2Async();
 
-                string ruta = Path.Combine(AppContext.BaseDirectory, "wwwroot");
+                string ruta = Path.Combine(
+                    AppContext.BaseDirectory,
+                    "wwwroot"
+                );
 
                 var navegador = _webView.CoreWebView2;
 
                 navegador.SetVirtualHostNameToFolderMapping(
                     "JVMGYM.local",
                     ruta,
-                  CoreWebView2HostResourceAccessKind.DenyCors);
+                    CoreWebView2HostResourceAccessKind.DenyCors
+                );
 
                 navegador.WebMessageReceived += RecibirMensaje;
 
-                navegador.Navigate("https://JVMGYM.local/index.html");
-
+                navegador.Navigate(
+                    "https://JVMGYM.local/index.html"
+                );
             }
             catch (Exception ex)
             {
-
                 MessageBox.Show(ex.Message);
             }
         }
 
+        // ====================================
+        // RECEPCIÓN DE MENSAJES
+        // ====================================
+
         private void RecibirMensaje(
-             object? sender,
-             CoreWebView2WebMessageReceivedEventArgs e)
+            object? sender,
+            CoreWebView2WebMessageReceivedEventArgs e)
         {
             if (e.Source != "https://jvmgym.local/index.html")
                 return;
 
-            using var documento = JsonDocument.Parse(e.WebMessageAsJson);
-
-            JsonElement mensaje = documento.RootElement;
-
-            //Mensajes de texto
-            if (mensaje.ValueKind == JsonValueKind.String)
+            try
             {
-                switch (mensaje.GetString())
+                using var documento =
+                    JsonDocument.Parse(e.WebMessageAsJson);
+
+                var mensaje = documento.RootElement;
+
+                string? accion;
+                JsonElement datos = default;
+
+                if (mensaje.ValueKind == JsonValueKind.String)
+                {
+                    accion = mensaje.GetString();
+                }
+                else if (mensaje.ValueKind == JsonValueKind.Object)
+                {
+                    accion = mensaje
+                        .GetProperty("accion")
+                        .GetString();
+
+                    mensaje.TryGetProperty("datos", out datos);
+                }
+                else
+                {
+                    return;
+                }
+
+                switch (accion)
                 {
                     case "probarConexion":
 
-                        MessageBox.Show("¡Conexión Exitosa!");
+                        BeginInvoke(new Action(() =>
+                            MessageBox.Show("¡Conexión exitosa!")
+                        ));
+
                         break;
 
                     case "clientes.listar":
 
                         ObtenerClientes();
+
+                        break;
+
+                    case "clientes.agregar":
+
+                        AgregarCliente(datos);
+
+                        break;
+
+                    case "clientes.obtenerParaEditar":
+
+                        ObtenerClienteParaEditar(datos);
+
+                        break;
+
+                    case "clientes.editar":
+
+                        EditarCliente(datos);
 
                         break;
 
@@ -88,24 +141,29 @@ namespace JVMGYM.Windows
                         break;
                 }
             }
-            else if (mensaje.ValueKind == JsonValueKind.Object)
+            catch (Exception ex)
             {
-                if (!mensaje.TryGetProperty("accion", out var accion))
-                    return;
-                if (accion.ValueKind != JsonValueKind.String)
-                    return;
-
-                switch (accion.GetString())
-                {
-                    case "clientes.agregar":
-                        if (mensaje.TryGetProperty("datos", out var datos))
-                        {
-                            AgregarCliente(datos);
-                        }
-                        break;
-                }
+                System.Diagnostics.Debug.WriteLine(ex);
             }
         }
+
+        // ====================================
+        // ENVIAR RESPUESTA A JAVASCRIPT
+        // ====================================
+
+        private void EnviarRespuesta(object respuesta)
+        {
+            string json = JsonSerializer.Serialize(
+                respuesta,
+                _jsonOptions
+            );
+
+            _webView.CoreWebView2.PostWebMessageAsJson(json);
+        }
+
+        // ====================================
+        // LISTAR CLIENTES
+        // ====================================
 
         private void ObtenerClientes()
         {
@@ -118,54 +176,57 @@ namespace JVMGYM.Windows
 
                 var resultado = servicio.ObtenerPagina(1, 10);
 
-                var respuesta = new
+                EnviarRespuesta(new
                 {
                     accion = "clientes.listar",
                     exito = true,
                     datos = resultado
-                };
-
-                string json = JsonSerializer.Serialize(
-                    respuesta,
-                    new JsonSerializerOptions(JsonSerializerDefaults.Web)
-                );
-
-                _webView.CoreWebView2.PostWebMessageAsJson(json);
-
+                });
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine(ex);
 
-                BeginInvoke(new Action(() =>
-                    MessageBox.Show(
-                        ex.ToString(),
-                        "Error al obtener clientes",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Error
-                    )
-                ));
+                EnviarRespuesta(new
+                {
+                    accion = "clientes.listar",
+                    exito = false,
+                    mensaje = "No se pudieron obtener los clientes."
+                });
             }
         }
+
+        // ====================================
+        // AGREGAR CLIENTE
+        // ====================================
 
         private void AgregarCliente(JsonElement datos)
         {
             try
             {
                 var cliente = datos.Deserialize<ClienteCreateDto>(
-                    new JsonSerializerOptions(JsonSerializerDefaults.Web)
+                    _jsonOptions
                 );
 
                 if (cliente is null)
-                    throw new ArgumentException("Datos del cliente inválidos.");
+                {
+                    throw new ArgumentException(
+                        "Datos del cliente inválidos."
+                    );
+                }
+
                 if (string.IsNullOrWhiteSpace(cliente.Nombre) ||
                     string.IsNullOrWhiteSpace(cliente.Apellido) ||
                     string.IsNullOrWhiteSpace(cliente.DNI))
                 {
-                    throw new ArgumentException("El nombre, apellido y DNI son obligatorios");
+                    throw new ArgumentException(
+                        "El nombre, apellido y DNI son obligatorios."
+                    );
                 }
 
-                cliente.FechaAlta = DateOnly.FromDateTime(DateTime.Today);
+                cliente.FechaAlta =
+                    DateOnly.FromDateTime(DateTime.Today);
+
                 cliente.Activo = true;
                 cliente.Domicilio ??= string.Empty;
 
@@ -176,30 +237,123 @@ namespace JVMGYM.Windows
 
                 servicio.Agregar(cliente);
 
-                var respuesta = new
+                EnviarRespuesta(new
                 {
                     accion = "clientes.agregar",
                     exito = true,
-                    mensaje = "Cliente registrado correctamente"
-                };
-
-                _webView.CoreWebView2.PostWebMessageAsJson(
-                    JsonSerializer.Serialize(respuesta));
+                    mensaje = "Cliente registrado correctamente."
+                });
             }
-            catch (ArgumentException ex)
+            catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine(ex);
 
-                var respuesta = new
+                EnviarRespuesta(new
                 {
                     accion = "clientes.agregar",
                     exito = false,
-                    mensaje = "No se pudo agregar el cliente."
-                };
+                    mensaje = ex is ArgumentException
+                        ? ex.Message
+                        : "No se pudo registrar el cliente."
+                });
+            }
+        }
 
-                _webView.CoreWebView2.PostWebMessageAsJson(
-                    JsonSerializer.Serialize(respuesta)
+        // ====================================
+        // OBTENER CLIENTE PARA EDITAR
+        // ====================================
+
+        private void ObtenerClienteParaEditar(JsonElement datos)
+        {
+            try
+            {
+                int idCliente = datos
+                    .GetProperty("idCliente")
+                    .GetInt32();
+
+                using var scope = _scopeFactory.CreateScope();
+
+                var servicio = scope.ServiceProvider
+                    .GetRequiredService<IClientesServicio>();
+
+                var cliente = servicio.ObtenerParaEditar(idCliente);
+
+                EnviarRespuesta(new
+                {
+                    accion = "clientes.obtenerParaEditar",
+                    exito = true,
+                    datos = cliente
+                });
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(ex);
+
+                EnviarRespuesta(new
+                {
+                    accion = "clientes.obtenerParaEditar",
+                    exito = false,
+                    mensaje = "No se pudieron obtener los datos del cliente."
+                });
+            }
+        }
+
+        // ====================================
+        // EDITAR CLIENTE
+        // ====================================
+
+        private void EditarCliente(JsonElement datos)
+        {
+            try
+            {
+                var cliente = datos.Deserialize<ClienteEditDto>(
+                    _jsonOptions
                 );
+
+                if (cliente is null || cliente.IdCliente <= 0)
+                {
+                    throw new ArgumentException(
+                        "Datos del cliente inválidos."
+                    );
+                }
+
+                if (string.IsNullOrWhiteSpace(cliente.Nombre) ||
+                    string.IsNullOrWhiteSpace(cliente.Apellido) ||
+                    string.IsNullOrWhiteSpace(cliente.DNI))
+                {
+                    throw new ArgumentException(
+                        "El nombre, apellido y DNI son obligatorios."
+                    );
+                }
+
+                cliente.Domicilio ??= string.Empty;
+
+                using var scope = _scopeFactory.CreateScope();
+
+                var servicio = scope.ServiceProvider
+                    .GetRequiredService<IClientesServicio>();
+
+                servicio.Editar(cliente);
+
+                EnviarRespuesta(new
+                {
+                    accion = "clientes.editar",
+                    exito = true,
+                    mensaje = "Cliente modificado correctamente."
+                });
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(ex);
+
+                EnviarRespuesta(new
+                {
+                    accion = "clientes.editar",
+                    exito = false,
+                    mensaje = ex is ArgumentException
+                        ? ex.Message
+                        : "No se pudo modificar el cliente."
+                });
             }
         }
     }
