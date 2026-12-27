@@ -1,18 +1,8 @@
-﻿using JVMGYM.Servicio;
-using JVMGYM.Servicio.Dtos.Clientes;
-using JVMGYM.Servicio.Dtos.Duracion_Membresia;
-using JVMGYM.Servicio.Dtos.Membresias;
+﻿using JVMGYM.Servicio.Dtos.Duracion_Membresia;
 using JVMGYM.Servicio.DTOs.Paginación;
 using JVMGYM.Servicio.Interfaces;
 using JVMGYM.Windows.Helpers;
 using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Text;
-using System.Windows.Forms;
 
 namespace JVMGYM.Windows
 {

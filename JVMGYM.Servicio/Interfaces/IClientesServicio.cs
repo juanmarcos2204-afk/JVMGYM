@@ -1,5 +1,4 @@
-﻿using JVMGYM.Entidades;
-using JVMGYM.Servicio.Dtos.Clientes;
+﻿using JVMGYM.Servicio.Dtos.Clientes;
 using JVMGYM.Servicio.DTOs.Clientes;
 using JVMGYM.Servicio.DTOs.Paginación;
 using System.ComponentModel;

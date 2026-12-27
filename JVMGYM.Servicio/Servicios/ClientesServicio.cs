@@ -101,7 +101,7 @@ namespace JVMGYM.Servicio.Servicios
             return _clienteRepositorio.ObtenerTodos().Select(c => c.ToListDto()).ToList();
         }
 
-        public ResultadoPaginacionDto<ClientesListDto> ObtenerPagina(int paginaActual, 
+        public ResultadoPaginacionDto<ClientesListDto> ObtenerPagina(int paginaActual,
             int cantidadPorPagina, bool? filtroActivo = null, string? textoBuscar = null)
         {
             var resultado = _clienteRepositorio.ObtenerPagina(paginaActual,

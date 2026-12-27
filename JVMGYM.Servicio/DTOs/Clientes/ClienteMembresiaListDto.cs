@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace JVMGYM.Servicio.DTOs.Clientes
+﻿namespace JVMGYM.Servicio.DTOs.Clientes
 {
     public class ClienteMembresiaListDto
     {

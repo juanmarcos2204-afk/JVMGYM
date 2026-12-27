@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace JVMGYM.Servicio.Dtos.Metodos_de_pago
+﻿namespace JVMGYM.Servicio.Dtos.Metodos_de_pago
 {
     public class MetodosDePagoEditDto
     {

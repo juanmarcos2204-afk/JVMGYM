@@ -1,8 +1,5 @@
 ﻿using JVMGYM.Entidades;
 using JVMGYM.Servicio.Dtos.Metodos_de_pago;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace JVMGYM.Servicio.Mapeadores
 {

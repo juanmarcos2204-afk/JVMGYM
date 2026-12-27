@@ -1,9 +1,6 @@
 ﻿using JVMGYM.Entidades;
 using JVMGYM.Servicio.Dtos.Clientes;
 using JVMGYM.Servicio.DTOs.Clientes;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace JVMGYM.Servicio.Mapeadores
 {
@@ -61,7 +58,7 @@ namespace JVMGYM.Servicio.Mapeadores
                 Activo = true
             };
         }
-        public static ClienteEditDto ToEditDto (this Cliente cliente)
+        public static ClienteEditDto ToEditDto(this Cliente cliente)
         {
             return new ClienteEditDto
             {

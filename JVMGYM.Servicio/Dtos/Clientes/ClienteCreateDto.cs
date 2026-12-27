@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace JVMGYM.Servicio.Dtos.Clientes
+﻿namespace JVMGYM.Servicio.Dtos.Clientes
 {
     public class ClienteCreateDto
     {

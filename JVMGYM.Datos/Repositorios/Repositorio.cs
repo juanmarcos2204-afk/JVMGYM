@@ -31,21 +31,38 @@ namespace JVMGYM.Datos.Repositorios
 
         public virtual void Editar(T entidad)
         {
-            var entidadEnDb = _dbSet.Find(entidad);
+            var entrada = _context.Entry(entidad);
+
+            var clavePrimaria = entrada.Metadata.FindPrimaryKey()
+                ?? throw new InvalidOperationException(
+                    "La entidad no tiene clave primaria.");
+
+            var valoresClave = clavePrimaria.Properties
+                .Select(p => entrada.Property(p.Name).CurrentValue)
+                .ToArray();
+
+            var entidadEnDb = _dbSet.Find(valoresClave);
+
             if (entidadEnDb is null)
             {
-                throw new KeyNotFoundException($"No se encuentra {entidad}");
+                throw new KeyNotFoundException(
+                    "No se encontró la entidad.");
             }
-            _context.Entry(entidadEnDb).CurrentValues.SetValues(entidad);
+
+            _context.Entry(entidadEnDb)
+                .CurrentValues.SetValues(entidad);
         }
 
         public virtual void Eliminar(int id)
         {
             var entidadEnDb = _dbSet.Find(id);
+
             if (entidadEnDb is null)
             {
-                throw new KeyNotFoundException($"No se encuentra entidad con ID {id}");
+                throw new KeyNotFoundException(
+                    $"No se encuentra entidad con ID {id}");
             }
+
             _dbSet.Remove(entidadEnDb);
         }
     }

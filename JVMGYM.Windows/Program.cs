@@ -8,7 +8,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using System.Reflection;
-using System.Windows.Forms;
 
 namespace JVMGYM.Windows
 {
@@ -76,8 +75,10 @@ namespace JVMGYM.Windows
             using var serviceProvider = servicios.BuildServiceProvider();
 
             using var scope = serviceProvider.CreateScope();
-            var frm = scope.ServiceProvider.GetRequiredService<frmPrincipal>();
-            frm.Text = "Sistema de Gimnasio";
+
+            var frm = scope.ServiceProvider.GetRequiredService<frmWeb>();
+
+            frm.Text = "JVMGYM - Sistema de Gestión";
 
             Application.Run(frm);
         }

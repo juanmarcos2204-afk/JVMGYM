@@ -1,6 +1,4 @@
-﻿using JVMGYM.Entidades;
-
-namespace JVMGYM.Servicio.Dtos.Membresias
+﻿namespace JVMGYM.Servicio.Dtos.Membresias
 {
     public class MembresiaListDto
     {
