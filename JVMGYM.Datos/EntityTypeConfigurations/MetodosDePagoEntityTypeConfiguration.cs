@@ -9,8 +9,12 @@ namespace JVMGYM.Datos.EntityTypeConfigurations
         public void Configure(EntityTypeBuilder<MetodosDePago> builder)
         {
             builder.ToTable("MetodosDePago");
+
             builder.HasKey(mp => mp.IdMetodoPago);
-            builder.Property(mp => mp.Nombre).HasMaxLength(30).IsRequired();
+
+            builder.Property(mp => mp.Nombre)
+                .IsRequired()
+                .HasMaxLength(30);
         }
     }
 }

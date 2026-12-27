@@ -14,7 +14,8 @@ export function vistaClientes() {
 
     return encabezado(
         'Clientes',
-        'Registro y estado de socios'
+        'Registro y estado de socios',
+        boton('+ Nuevo cliente', 'newClient', 'primary')
     ) +
         panel(
         'Listado de clientes',
@@ -36,12 +37,16 @@ export function vistaNuevoCliente() {
             ${campo('Teléfono', 'phone', 'tel', false)}
         </div>
         ${campo('Domicilio (opcional)', 'address', 'text', false)}
+        <div id="mensajeRegistro" role="status"></div>
+
         <div class="form-actions">
             ${boton('Cancelar', 'clients')}
-            <button type="submit" class="btn" value="save">Guardar cliente</button>
-            <button type="submit" class="btn primary" value="charge">Guardar y cobrar</button>
+
+            <button type="submit" class="btn primary">
+                Guardar cliente
+            </button>
         </div>
-    </form>`;
+        </form>`;
     return encabezado('Nuevo cliente', 'Ingresá los datos del socio') +
         `<div class="form-wrap">${panel('Datos personales', formulario)}</div>`;
 }
@@ -49,52 +54,66 @@ export function vistaNuevoCliente() {
 // 3. Evento de alta: simulación original en memoria.
 // Al conectar C#, cambiar esta función para enviar un ClienteCreateDto
 // y mostrar éxito solamente cuando ClientesServicio confirme el guardado.
+let registroPendiente = null;
 export function registrarCliente(evento, navegar, renderizar) {
-    const datos = datosFormulario(evento.target);
-    const dniNormalizado = datos.dni.replace(/\D/g, '');
-    const existe = estado.clientes.some(c => c.dni.replace(/\D/g, '') === dniNormalizado);
 
-    if (existe) {
-        estado.aviso = 'Ya existe un cliente con ese DNI.';
-        renderizar();
-        return;
-    }
+    if (registroPendiente) return;
+
+    const formulario = evento.target;
+
+    const datos = datosFormulario(formulario);
 
     const cliente = {
-        id: siguienteId(estado.clientes),
-        name: (datos.name + ' ' + datos.surname).trim(),
-        dni: datos.dni,
-        phone: datos.phone,
-        address: datos.address,
-        plan: null,
-        end: null
+        nombre: datos.name.trim(),
+        apellido: datos.surname.trim(),
+        dni: datos.dni.trim(),
+        telefono: datos.phone.trim(),
+        domicilio: datos.address.trim()
     };
 
-    estado.clientes.push(cliente);
-    estado.aviso = 'Cliente registrado correctamente.';
+    const botonGuardar =
+        formulario.querySelector('button[type = "submit"]');
 
-    if (evento.submitter?.value === 'charge') {
-        estado.clienteElegido = cliente.id;
-        navegar('charge');
-    } else {
-        navegar('clients');
+    botonGuardar.disable = true;
+
+    registroPendiente = {
+        formulario,
+        navegar
+    };
+
+    const enviado = enviarACsharp({
+        accion: "clientes.agregar",
+        datos: cliente  
+    });
+
+    if (!enviado) {
+        registroPendiente = null
+        botonGuardar.disabled = false;
+
+        document.getElementById("mensajeRegistro")
+            .textContent = "No se pudo conectar con C#";
     }
 }
+
 export function obtenerClientes() {
     enviarACsharp("clientes.listar");
 }
 
 alRecibirDeCsharp(function (respuesta) {
 
-    console.log("Respuesta recibida:", respuesta);
+    switch (respuesta.accion) {
 
-    if (respuesta.accion === "clientes.listar"
-        && respuesta.exito) {
+        case "clientes.listar":
+            if (respuesta.exito) {
 
-        console.table(respuesta.datos.items);
+                mostrarClientes(respuesta.datos.items);
+            }
+        break;
 
-        mostrarClientes(respuesta.datos.items);
+        case "clientes.agregar":
 
+            procesarResultadoRegistro(respuesta);
+        break;
     }
 
 });
@@ -107,14 +126,45 @@ function mostrarClientes(clientes) {
     const filas = clientes.map(cliente => [
         escapar(cliente.idCliente),
         escapar(cliente.nombre),
-        escapar(cliente.apellido)
+        escapar(cliente.apellido),
+        escapar(cliente.dni),
+        escapar(cliente.fechaAlta),
+        cliente.activo ? "Activo" : "Inactivo"
     ]);
 
     contenedor.innerHTML = tabla(
-        ['ID', 'Nombre', 'Apellido'],
+        ['ID', 'Nombre', 'Apellido', 'DNI', 'FECHA ALTA', 'ESTADO'],
         filas
     );
 } 
+
+function procesarResultadoRegistro(respuesta) {
+
+    const pendiente = registroPendiente;
+    registroPendiente = null;
+
+    if (!pendiente) return;
+
+    if (document.getElementById("client-form") !== pendiente.formulario) return;
+
+    if (respuesta.exito) {
+
+        estado.aviso = respuesta.mensaje;
+
+        pendiente.navegar("clients");
+
+    }
+    else {
+
+        document.getElementById("mensajeRegistro")
+            .textContent = respuesta.mensaje;
+
+        pendiente.formulario
+            .querySelector('button [type = "submit"]')
+            .disable = false;
+    }
+}
+
 
 
 

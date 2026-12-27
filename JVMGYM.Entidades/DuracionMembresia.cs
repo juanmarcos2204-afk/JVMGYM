@@ -3,7 +3,7 @@
     public class DuracionMembresia
     {
         private int _idDuracionMembresia;
-        private string _nombre;
+        private string _nombre = null!;
         public ICollection<Membresia> Membresias = new List<Membresia>();
         public string Nombre
         {

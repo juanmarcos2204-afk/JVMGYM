@@ -5,41 +5,9 @@
         private int _idPago;
         private int _idCliente;
         private int _idMetodoPago;
-        private Cliente _clientes = null!;
-        private MetodosDePago _metodosDePago = null!;
-        private DateOnly _fecha;
-
-        public DateOnly Fecha
-        {
-            get { return _fecha; }
-            set { _fecha = value; }
-        }
-
-        public MetodosDePago MetodosDePago
-        {
-            get { return _metodosDePago; }
-            set
-            {
-                if (value is null)
-                {
-                    throw new ArgumentNullException("El Metodo de pago no puede ser nulo");
-                }
-                _metodosDePago = value;
-            }
-        }
-
-        public Cliente Clientes
-        {
-            get { return _clientes; }
-            set
-            {
-                if (value is null)
-                {
-                    throw new ArgumentNullException("El cliente no puede ser nulo");
-                }
-                _clientes = value;
-            }
-        }
+        public MetodosDePago MetodosDePago { get; set; } = null!;
+        public Cliente Clientes { get; set; } = null!;
+        public DateOnly Fecha { get; set; }
 
         public int IdMetodoPago
         {
@@ -53,8 +21,6 @@
                 _idMetodoPago = value;
             }
         }
-
-
         public int IdCliente
         {
             get { return _idCliente; }
@@ -67,8 +33,6 @@
                 _idCliente = value;
             }
         }
-
-
         public int IdPago
         {
             get { return _idPago; }

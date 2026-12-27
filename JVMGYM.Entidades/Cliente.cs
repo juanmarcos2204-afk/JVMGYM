@@ -7,28 +7,8 @@
         private string _apellido = null!;
         private string _dni = null!;
         private string _telefono = null!;
-        private string? _domicilio;
-        private DateOnly _fechaAlta;
-        public DateOnly FechaAlta
-        {
-            get { return _fechaAlta; }
-            set { _fechaAlta = value; }
-        }
-
-
-        public string? Domicilio
-        {
-            get { return _domicilio; }
-            set
-            {
-                if (string.IsNullOrWhiteSpace(value))
-                {
-                    throw new ArgumentNullException("El número de telefono no puede ser nulos ni tener espacios en blanco");
-                }
-                _domicilio = value;
-            }
-        }
-
+        public string? Domicilio { get; set; }
+        public DateOnly FechaAlta { get; set; }
         public string Telefono
         {
             get { return _telefono; }
@@ -41,8 +21,6 @@
                 _telefono = value;
             }
         }
-
-
         public string DNI
         {
             get { return _dni; }
@@ -56,7 +34,6 @@
                 _dni = value;
             }
         }
-
         public string Apellido
         {
             get { return _apellido; }
@@ -69,7 +46,6 @@
                 _apellido = value;
             }
         }
-
         public string Nombre
         {
             get { return _nombre; }
@@ -82,8 +58,6 @@
                 _nombre = value;
             }
         }
-
-
         public int IdCliente
         {
             get { return _Idcliente; }

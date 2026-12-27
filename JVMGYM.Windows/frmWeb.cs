@@ -1,4 +1,5 @@
-﻿using JVMGYM.Servicio.Interfaces;
+﻿using JVMGYM.Servicio.Dtos.Clientes;
+using JVMGYM.Servicio.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
@@ -60,26 +61,49 @@ namespace JVMGYM.Windows
             if (e.Source != "https://jvmgym.local/index.html")
                 return;
 
-            string mensaje = e.TryGetWebMessageAsString();
+            using var documento = JsonDocument.Parse(e.WebMessageAsJson);
 
-            switch (mensaje)
+            JsonElement mensaje = documento.RootElement;
+
+            //Mensajes de texto
+            if (mensaje.ValueKind == JsonValueKind.String)
             {
-                case "probarConexion":
+                switch (mensaje.GetString())
+                {
+                    case "probarConexion":
 
-                    MessageBox.Show("¡Conexión Exitosa!");
-                    break;
+                        MessageBox.Show("¡Conexión Exitosa!");
+                        break;
 
-                case "clientes.listar":
+                    case "clientes.listar":
 
-                    ObtenerClientes();
+                        ObtenerClientes();
 
-                    break;
+                        break;
 
-                case "cerrarSesion":
+                    case "cerrarSesion":
 
-                    Close();
+                        Close();
 
-                    break;
+                        break;
+                }
+            }
+            else if (mensaje.ValueKind == JsonValueKind.Object)
+            {
+                if (!mensaje.TryGetProperty("accion", out var accion))
+                    return;
+                if (accion.ValueKind != JsonValueKind.String)
+                    return;
+
+                switch (accion.GetString())
+                {
+                    case "clientes.agregar":
+                        if (mensaje.TryGetProperty("datos", out var datos))
+                        {
+                            AgregarCliente(datos);
+                        }
+                        break;
+                }
             }
         }
 
@@ -121,6 +145,61 @@ namespace JVMGYM.Windows
                         MessageBoxIcon.Error
                     )
                 ));
+            }
+        }
+
+        private void AgregarCliente(JsonElement datos)
+        {
+            try
+            {
+                var cliente = datos.Deserialize<ClienteCreateDto>(
+                    new JsonSerializerOptions(JsonSerializerDefaults.Web)
+                );
+
+                if (cliente is null)
+                    throw new ArgumentException("Datos del cliente inválidos.");
+                if (string.IsNullOrWhiteSpace(cliente.Nombre) ||
+                    string.IsNullOrWhiteSpace(cliente.Apellido) ||
+                    string.IsNullOrWhiteSpace(cliente.DNI))
+                {
+                    throw new ArgumentException("El nombre, apellido y DNI son obligatorios");
+                }
+
+                cliente.FechaAlta = DateOnly.FromDateTime(DateTime.Today);
+                cliente.Activo = true;
+                cliente.Domicilio ??= string.Empty;
+
+                using var scope = _scopeFactory.CreateScope();
+
+                var servicio = scope.ServiceProvider
+                    .GetRequiredService<IClientesServicio>();
+
+                servicio.Agregar(cliente);
+
+                var respuesta = new
+                {
+                    accion = "clientes.agregar",
+                    exito = true,
+                    mensaje = "Cliente registrado correctamente"
+                };
+
+                _webView.CoreWebView2.PostWebMessageAsJson(
+                    JsonSerializer.Serialize(respuesta));
+            }
+            catch (ArgumentException ex)
+            {
+                System.Diagnostics.Debug.WriteLine(ex);
+
+                var respuesta = new
+                {
+                    accion = "clientes.agregar",
+                    exito = false,
+                    mensaje = "No se pudo agregar el cliente."
+                };
+
+                _webView.CoreWebView2.PostWebMessageAsJson(
+                    JsonSerializer.Serialize(respuesta)
+                );
             }
         }
     }
