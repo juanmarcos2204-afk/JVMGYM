@@ -79,3 +79,71 @@ export function buscador(texto) {
         <input id="search" class="search" placeholder="${texto}" aria-label="${texto}">
     </div>`;
 }
+
+export function confirmarAccion(
+    titulo,
+    mensaje,
+    textoBoton = "Confirmar"
+) {
+    return new Promise(resolve => {
+
+        const modal = document.createElement("dialog");
+
+        modal.className = "modal-confirmacion";
+
+        modal.setAttribute("aria-label", titulo);
+
+        modal.innerHTML = `
+            <form method="dialog">
+
+                <div class="modal-icono">!</div>
+
+                <h2 class="modal-titulo"></h2>
+
+                <p class="modal-mensaje"></p>
+
+                <div class="modal-acciones">
+
+                    <button type="submit"
+                            value="cancelar"
+                            class="btn"
+                            autofocus>
+                        Cancelar
+                    </button>
+
+                    <button type="submit"
+                            value="confirmar"
+                            class="btn primary"
+                            id="modal-confirmar">
+                    </button>
+
+                </div>
+
+            </form>
+        `;
+
+        modal.querySelector(".modal-titulo")
+            .textContent = titulo;
+
+        modal.querySelector(".modal-mensaje")
+            .textContent = mensaje;
+
+        modal.querySelector("#modal-confirmar")
+            .textContent = textoBoton;
+
+        modal.addEventListener("close", () => {
+
+            const confirmado =
+                modal.returnValue === "confirmar";
+
+            modal.remove();
+
+            resolve(confirmado);
+
+        }, { once: true });
+
+        document.body.appendChild(modal);
+
+        modal.showModal();
+    });
+}

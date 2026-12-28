@@ -72,5 +72,15 @@
         }
         public bool Activo { get; set; }
         public ICollection<ClientesMembresia> ClienteMembresia { get; set; } = new List<ClientesMembresia>();
+
+        public void Activar()
+        {
+            Activo = true;
+        }
+
+        public void Desactivar()
+        {
+            Activo = false;
+        }
     }
 }

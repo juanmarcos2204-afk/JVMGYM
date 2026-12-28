@@ -12,7 +12,8 @@ import {
     panel,
     tabla,
     buscador,
-    campo
+    campo,
+    confirmarAccion
 } from './componentes.js';
 
 import {
@@ -27,6 +28,7 @@ import {
 
 let registroPendiente = null;
 let edicionPendiente = null;
+let cambioEstadoPendiente = null;
 
 let idClienteEdicion = null;
 let clienteEdicion = null;
@@ -97,11 +99,23 @@ function mostrarClientes(clientes) {
         escapar(cliente.dni),
         escapar(cliente.fechaAlta),
 
-        cliente.activo ? "Activo" : "Inactivo",
+        cliente.activo
+            ? '<span class="estado-cliente activo">Activo</span>'
+            : '<span class="estado-cliente inactivo">Inactivo</span>',
 
-        botonFila(
-            "Editar",
-            'editClient:' + cliente.idCliente
+        botonFila("Editar", 'editClient:' + cliente.idCliente) +
+
+        (cliente.activo
+
+            ? botonFila(
+                "Desactivar",
+                'desactivarCliente:' + cliente.idCliente
+            )
+
+            : botonFila(
+                "Activar",
+                'activarCliente:' + cliente.idCliente
+            )
         )
     ]);
 
@@ -560,5 +574,81 @@ alRecibirDeCsharp(function (respuesta) {
             procesarResultadoEdicion(respuesta);
 
             break;
+
+        case "clientes.cambiarEstado":
+
+            procesarCambioEstado(respuesta);
+
+            break;
     }
 });
+
+export async function cambiarEstadoCliente(id, activo, navegar) {
+
+    if (cambioEstadoPendiente) return;
+
+    cambioEstadoPendiente = navegar;
+
+    const titulo = activo
+        ? "Activar cliente"
+        : "Desactivar cliente";
+
+    const mensaje = activo
+        ? "¿Deseás reactivar este cliente?"
+        : "¿Deseás desactivar este cliente? Su historial de pagos y membresías se conservará.";
+
+    const confirmado = await confirmarAccion(
+        titulo,
+        mensaje,
+        activo ? "Activar" : "Desactivar"
+    );
+
+    if (!confirmado) {
+
+        cambioEstadoPendiente = null;
+
+        return;
+    }
+
+    const enviado = enviarACsharp({
+
+        accion: "clientes.cambiarEstado",
+
+        datos: {
+            idCliente: Number(id),
+            activo: activo
+        }
+    });
+
+    if (!enviado) {
+
+        cambioEstadoPendiente = null;
+
+        alert("No se pudo conectar con C#.");
+    }
+}
+function procesarCambioEstado(respuesta) {
+
+    const navegar = cambioEstadoPendiente;
+
+    cambioEstadoPendiente = null;
+
+    if (!navegar) return;
+
+    if (respuesta.exito) {
+
+        estado.aviso = respuesta.mensaje;
+
+        if (estado.pagina === "clients") {
+            navegar("clients");
+        }
+
+    } else {
+
+        alert(respuesta.mensaje);
+    }
+}
+
+
+
+

@@ -134,5 +134,26 @@ namespace JVMGYM.Servicio.Servicios
             return new BindingList<ClienteMembresiaListDto>(membresias);
         }
 
+        public void Activar(int idCliente)
+        {
+            var cliente = _clienteRepositorio.ObtenerPorId(idCliente);
+
+            if (cliente is null)
+                throw new KeyNotFoundException("Cliente no encontrado");
+
+            cliente.Activar();
+
+            _unitOfWork.SaveChanges();
+        }
+
+        public void Desactivar(int idCliente)
+        {
+            var cliente = _clienteRepositorio.ObtenerPorId(idCliente)
+                ?? throw new KeyNotFoundException("Cliente no encontrado.");
+
+            cliente.Desactivar();
+
+            _unitOfWork.SaveChanges();
+        }
     }
 }

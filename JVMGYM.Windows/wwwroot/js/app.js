@@ -19,7 +19,8 @@ import {
     vistaEditarCliente,
     seleccionarClienteEdicion,
     obtenerClienteParaEditar,
-    editarCliente
+    editarCliente,
+    cambiarEstadoCliente
 } from './clientes.js';
 
 import {
@@ -169,6 +170,8 @@ function navegar(pagina) {
 
     renderizar();
 
+    document.querySelector(".main").scrollTop = 0;
+
     window.scrollTo(0, 0);
 }
 
@@ -297,6 +300,20 @@ document.addEventListener('click', evento => {
     if (!b.dataset.action) return;
 
     const [accion, id] = b.dataset.action.split(':');
+
+    if (accion === 'activarCliente') {
+
+        cambiarEstadoCliente(id, true, navegar);
+
+        return;
+    }
+
+    if (accion === 'desactivarCliente') {
+
+        cambiarEstadoCliente(id, false, navegar);
+
+        return;
+    }
 
     if (Object.hasOwn(paginas, accion)) {
 
