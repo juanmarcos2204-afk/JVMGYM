@@ -112,7 +112,7 @@ namespace JVMGYM.Windows
 
                     case "clientes.listar":
 
-                        ObtenerClientes();
+                        ObtenerClientes(datos);
 
                         break;
 
@@ -222,16 +222,32 @@ namespace JVMGYM.Windows
         // LISTAR CLIENTES
         // ====================================
 
-        private void ObtenerClientes()
+        private void ObtenerClientes(JsonElement datos)
         {
             try
             {
+                int paginaActual = 1;
+                int cantidadPorPagina = 10;
+
+                if (datos.ValueKind == JsonValueKind.Object)
+                {
+                    paginaActual = datos
+                        .GetProperty("paginaActual")
+                        .GetInt32();
+                }
+
+                if (cantidadPorPagina <= 0)
+                    throw new ArgumentOutOfRangeException("Página Inválida");
+
                 using var scope = _scopeFactory.CreateScope();
 
                 var servicio = scope.ServiceProvider
                     .GetRequiredService<IClientesServicio>();
 
-                var resultado = servicio.ObtenerPagina(1, 10);
+                var resultado = servicio.ObtenerPagina(
+                    paginaActual,
+                    cantidadPorPagina
+                );
 
                 EnviarRespuesta(new
                 {

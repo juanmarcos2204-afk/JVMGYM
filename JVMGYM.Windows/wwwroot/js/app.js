@@ -20,7 +20,8 @@ import {
     seleccionarClienteEdicion,
     obtenerClienteParaEditar,
     editarCliente,
-    cambiarEstadoCliente
+    cambiarEstadoCliente,
+    cambiarPaginaClientes
 } from './clientes.js';
 
 import {
@@ -300,6 +301,13 @@ document.addEventListener('click', evento => {
     if (!b.dataset.action) return;
 
     const [accion, id] = b.dataset.action.split(':');
+
+    if (accion === "paginaCliente") {
+
+        cambiarPaginaClientes(id);
+
+        return;
+    }
 
     if (accion === 'activarCliente') {
 

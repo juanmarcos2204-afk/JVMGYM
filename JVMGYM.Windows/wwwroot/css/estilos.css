@@ -919,3 +919,79 @@ body {
         z-index: 10;
     }
 }
+/* Paginación de listados */
+
+.paginacion {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid #e0e7e2;
+}
+
+.paginacion-registros {
+    color: #687a70;
+    font-size: 13px;
+}
+
+.paginacion-controles {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+    .paginacion-controles .btn {
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        font-size: 18px;
+        color: #216849;
+    }
+
+.paginacion-numero {
+    min-width: 65px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+}
+/* Paginación de listados */
+
+.paginacion {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid #e0e7e2;
+}
+
+.paginacion-registros {
+    color: #687a70;
+    font-size: 13px;
+}
+
+.paginacion-controles {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+    .paginacion-controles .btn {
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        font-size: 18px;
+        color: #216849;
+    }
+
+.paginacion-numero {
+    min-width: 65px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+}

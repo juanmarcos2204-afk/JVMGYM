@@ -1,4 +1,5 @@
 import { estado } from './datosDemo.js';
+import { EstadoNavegacion } from './estadoNavegacion.js';
 
 import {
     escapar,
@@ -13,7 +14,8 @@ import {
     tabla,
     buscador,
     campo,
-    confirmarAccion
+    confirmarAccion,
+    paginador
 } from './componentes.js';
 
 import {
@@ -32,6 +34,7 @@ let cambioEstadoPendiente = null;
 
 let idClienteEdicion = null;
 let clienteEdicion = null;
+const navegacionClientes = new EstadoNavegacion(10);
 
 
 // ====================================
@@ -53,10 +56,11 @@ export function vistaClientes() {
 
             `<div id="listadoClientes">
             Cargando clientes...
-        </div>`
+        </div>
+
+        <div id="paginacionClientes"></div>`
         );
 }
-
 
 // ====================================
 // SOLICITAR CLIENTES A C#
@@ -64,7 +68,13 @@ export function vistaClientes() {
 
 export function obtenerClientes() {
 
-    const enviado = enviarACsharp("clientes.listar");
+    const enviado = enviarACsharp({
+        accion: "clientes.listar",
+
+        datos: {
+            paginaActual: navegacionClientes.paginaActual
+        }
+    });
 
     if (!enviado) {
         mostrarErrorListado("No se pudo conectar con C#.");
@@ -547,16 +557,35 @@ alRecibirDeCsharp(function (respuesta) {
 
             if (respuesta.exito) {
 
+                if (!document.getElementById("listadoClientes"))
+                    break;
+
+                if (respuesta.datos.paginaActual !==
+                    navegacionClientes.paginaActual)
+                    break;
+
+                navegacionClientes.actualizar(
+                    respuesta.datos.totalRegistros
+                );
+
+                if (navegacionClientes.totalRegistros > 0 &&
+                    navegacionClientes.paginaActual !==
+                    respuesta.datos.paginaActual) {
+
+                    obtenerClientes();
+                    break;
+                }
+
                 mostrarClientes(respuesta.datos.items);
+
+                mostrarPaginacion();
 
             } else {
 
                 mostrarErrorListado(respuesta.mensaje);
-
             }
 
             break;
-
         case "clientes.agregar":
 
             procesarResultadoRegistro(respuesta);
@@ -648,7 +677,47 @@ function procesarCambioEstado(respuesta) {
         alert(respuesta.mensaje);
     }
 }
+function mostrarPaginacion() {
 
+    const contenedor = document.getElementById(
+        "paginacionClientes"
+    );
 
+    if (!contenedor) return;
+
+    contenedor.innerHTML = paginador(
+        navegacionClientes,
+        "paginaCliente"
+    );
+}   
+export function cambiarPaginaClientes(direccion) {
+
+    const paginaAnterior =
+        navegacionClientes.paginaActual;
+
+    switch (direccion) {
+
+        case "primera":
+            navegacionClientes.irPrimera();
+            break;
+
+        case "anterior":
+            navegacionClientes.irAnterior();
+            break;
+
+        case "siguiente":
+            navegacionClientes.irSiguiente();
+            break;
+
+        case "ultima":
+            navegacionClientes.irUltima();
+            break;
+    }
+
+    if (paginaAnterior !== navegacionClientes.paginaActual) {
+
+        obtenerClientes();
+    }
+}
 
 
