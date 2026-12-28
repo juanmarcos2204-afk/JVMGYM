@@ -147,3 +147,60 @@ export function confirmarAccion(
         modal.showModal();
     });
 }
+export function paginador(navegacion, accion) {
+
+    const esPrimera = navegacion.paginaActual <= 1;
+
+    const esUltima =
+        navegacion.paginaActual >= navegacion.totalPaginas;
+
+    return `
+        <div class="paginacion">
+
+            <span class="paginacion-registros">
+                ${navegacion.textoRegistros()}
+            </span>
+
+            <div class="paginacion-controles">
+
+                <button type="button"
+                        class="btn"
+                        data-action="${accion}:primera"
+                        aria-label="Primera página"
+                        ${esPrimera ? 'disabled' : ''}>
+                    «
+                </button>
+
+                <button type="button"
+                        class="btn"
+                        data-action="${accion}:anterior"
+                        aria-label="Página anterior"
+                        ${esPrimera ? 'disabled' : ''}>
+                    ‹
+                </button>
+
+                <span class="paginacion-numero">
+                    ${navegacion.textoPaginas()}
+                </span>
+
+                <button type="button"
+                        class="btn"
+                        data-action="${accion}:siguiente"
+                        aria-label="Página siguiente"
+                        ${esUltima ? 'disabled' : ''}>
+                    ›
+                </button>
+
+                <button type="button"
+                        class="btn"
+                        data-action="${accion}:ultima"
+                        aria-label="Última página"
+                        ${esUltima ? 'disabled' : ''}>
+                    »
+                </button>
+
+            </div>
+
+        </div>
+    `;
+}
