@@ -19,5 +19,7 @@ namespace JVMGYM.Servicio.Interfaces
             string? textoBuscar = null);
         ClienteDetailDto ObtenerPorId(int idCliente);
         BindingList<ClienteMembresiaListDto> ObtenerMembresiasPorCliente(int idCliente);
+        void Activar(int idCliente);
+        void Desactivar(int idCliente);
     }
 }

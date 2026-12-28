@@ -134,6 +134,12 @@ namespace JVMGYM.Windows
 
                         break;
 
+                    case "clientes.cambiarEstado":
+
+                        CambiarEstadoCliente(datos);
+
+                        break;
+
                     case "cerrarSesion":
 
                         Close();
@@ -144,6 +150,57 @@ namespace JVMGYM.Windows
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine(ex);
+            }
+        }
+
+        private void CambiarEstadoCliente(JsonElement datos)
+        {
+            try
+            {
+                int idCliente = datos
+                    .GetProperty("idCliente")
+                    .GetInt32();
+
+                bool activo = datos
+                    .GetProperty("activo")
+                    .GetBoolean();
+
+                if (idCliente <= 0)
+                    throw new ArgumentOutOfRangeException("ID de cliente inválido");
+
+                using var scope = _scopeFactory.CreateScope();
+
+                var servicio = scope.ServiceProvider
+                    .GetRequiredService<IClientesServicio>();
+
+                if (activo)
+                {
+                    servicio.Activar(idCliente);
+                }
+                else
+                {
+                    servicio.Desactivar(idCliente);
+                }
+
+                EnviarRespuesta(new
+                {
+                    accion = "clientes.cambiarEstado",
+                    exito = true,
+                    mensaje = activo
+                    ? "Cliente activado correctamente."
+                    : "Cliente desactivado correctamente."
+                });
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(ex);
+
+                EnviarRespuesta(new
+                {
+                    accion = "clientes.cambiarEstado",
+                    exito = false,
+                    mensaje = "No se pudo cambiar el estado del cliente"
+                });
             }
         }
 

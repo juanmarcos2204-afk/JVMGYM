@@ -712,3 +712,210 @@ body {
 [hidden] {
     display: none !important
 }
+/* Botones de acciones de clientes */
+
+.row-btn[data-action^="editClient:"] {
+    background: #e5f0eb;
+    color: #216849;
+}
+
+.row-btn[data-action^="desactivarCliente:"] {
+    background: #fce8e8;
+    color: #b83b3b;
+}
+
+.row-btn[data-action^="activarCliente:"] {
+    background: #e5f0eb;
+    color: #216849;
+}
+
+.row-btn[data-action^="editClient:"],
+.row-btn[data-action^="desactivarCliente:"],
+.row-btn[data-action^="activarCliente:"] {
+    padding: 7px 12px;
+    margin-right: 8px;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    text-decoration: none;
+}
+
+    .row-btn[data-action^="editClient:"]:hover,
+    .row-btn[data-action^="activarCliente:"]:hover {
+        background: #cce4d8;
+        text-decoration: none;
+    }
+
+    .row-btn[data-action^="desactivarCliente:"]:hover {
+        background: #f5cccc;
+        text-decoration: none;
+    }
+.estado-cliente {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+    .estado-cliente.activo {
+        background: #e5f0eb;
+        color: #216849;
+    }
+
+    .estado-cliente.inactivo {
+        background: #eeeeee;
+        color: #737373;
+    }
+/* Alineación de los botones de clientes */
+
+#listadoClientes .row-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 112px;
+    height: 36px;
+    padding: 0;
+    margin: 0 4px;
+    border-radius: 6px;
+    font-size: 13px;
+    line-height: 1;
+}
+
+/* Alineación del estado */
+
+#listadoClientes .estado-cliente {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 85px;
+    height: 36px;
+    padding: 0;
+    line-height: 1;
+}
+
+/* Centrar las columnas Estado y Acciones */
+
+#listadoClientes th:nth-child(6),
+#listadoClientes td:nth-child(6),
+#listadoClientes th:nth-child(7),
+#listadoClientes td:nth-child(7) {
+    text-align: center;
+    vertical-align: middle;
+}
+
+#listadoClientes td:nth-child(7) {
+    white-space: nowrap;
+}
+
+/* ==============================
+   MODAL DE CONFIRMACIÓN
+   ============================== */
+
+.modal-confirmacion {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: 440px;
+    max-width: calc(100% - 40px);
+    box-sizing: border-box;
+    padding: 30px;
+    border: 1px solid #dce4df;
+    border-radius: 14px;
+    background: #ffffff;
+    color: #18382c;
+    box-shadow: 0 16px 48px rgba(18, 58, 45, 0.18);
+}
+
+    .modal-confirmacion::backdrop {
+        background: rgba(18, 58, 45, 0.35);
+        backdrop-filter: blur(2px);
+    }
+
+.modal-icono {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    background: #e5f0eb;
+    color: #216849;
+    border-radius: 12px;
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
+.modal-titulo {
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0 0 12px;
+}
+
+.modal-mensaje {
+    font-size: 15px;
+    line-height: 1.6;
+    color: #687970;
+    margin: 0 0 24px;
+}
+
+.modal-acciones {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    padding-top: 20px;
+    border-top: 1px solid #e5eae7;
+}
+
+    .modal-acciones .btn {
+        min-width: 112px;
+        min-height: 42px;
+    }
+/* Límites de la aplicación de escritorio */
+
+@media (min-width: 581px) {
+
+    html,
+    body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+    }
+
+    .window {
+        height: 100%;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .shell {
+        min-height: 0;
+        min-width: 0;
+        grid-template-rows: minmax(0, 1fr);
+    }
+
+    .side {
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+
+    .main {
+        min-height: 0;
+        min-width: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+
+    .top {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+}
