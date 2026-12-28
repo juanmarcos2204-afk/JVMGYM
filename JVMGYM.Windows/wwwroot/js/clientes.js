@@ -43,6 +43,40 @@ const navegacionClientes = new EstadoNavegacion(10);
 
 export function vistaClientes() {
 
+    const filtros = `
+        <div class="toolbar clientes-filtros">
+
+            <input id="search"
+                   class="search"
+                   placeholder="Buscar cliente"
+                   aria-label="Buscar cliente">
+
+            <select id="filtroActivoClientes"
+                    aria-label="Filtrar por estado">
+
+                <option value=""
+                    ${navegacionClientes.filtroActivo === null
+            ? 'selected' : ''}>
+                    Todos los estados
+                </option>
+
+                <option value="true"
+                    ${navegacionClientes.filtroActivo === true
+            ? 'selected' : ''}>
+                    Activos
+                </option>
+
+                <option value="false"
+                    ${navegacionClientes.filtroActivo === false
+            ? 'selected' : ''}>
+                    Inactivos
+                </option>
+
+            </select>
+
+        </div>
+    `;
+
     return encabezado(
         'Clientes',
         'Registro y estado de socios',
@@ -52,7 +86,7 @@ export function vistaClientes() {
         panel(
             'Listado de clientes',
 
-            buscador('Buscar cliente') +
+            filtros +
 
             `<div id="listadoClientes">
             Cargando clientes...
@@ -61,7 +95,6 @@ export function vistaClientes() {
         <div id="paginacionClientes"></div>`
         );
 }
-
 // ====================================
 // SOLICITAR CLIENTES A C#
 // ====================================
@@ -69,10 +102,12 @@ export function vistaClientes() {
 export function obtenerClientes() {
 
     const enviado = enviarACsharp({
+
         accion: "clientes.listar",
 
         datos: {
-            paginaActual: navegacionClientes.paginaActual
+            paginaActual: navegacionClientes.paginaActual,
+            filtroActivo: navegacionClientes.filtroActivo
         }
     });
 
@@ -551,6 +586,8 @@ function procesarResultadoEdicion(respuesta) {
 
 alRecibirDeCsharp(function (respuesta) {
 
+    console.log("Respuesta de C#:", respuesta);
+
     switch (respuesta.accion) {
 
         case "clientes.listar":
@@ -718,6 +755,23 @@ export function cambiarPaginaClientes(direccion) {
 
         obtenerClientes();
     }
+}
+export function cambiarFiltroClientes(valor) {
+
+    if (valor === "") {
+
+        navegacionClientes.filtroActivo = null;
+
+    } else {
+
+        navegacionClientes.filtroActivo = valor === "true";
+    }
+
+    navegacionClientes.irPrimera();
+
+    obtenerClientes();
+
+
 }
 
 

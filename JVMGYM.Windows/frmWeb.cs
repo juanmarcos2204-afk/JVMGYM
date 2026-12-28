@@ -228,16 +228,29 @@ namespace JVMGYM.Windows
             {
                 int paginaActual = 1;
                 int cantidadPorPagina = 10;
+                bool? filtroActivo = null;
 
                 if (datos.ValueKind == JsonValueKind.Object)
                 {
                     paginaActual = datos
                         .GetProperty("paginaActual")
                         .GetInt32();
+
+                    if (datos.TryGetProperty("filtroActivo", out var filtro))
+                    {
+                        if (filtro.ValueKind != JsonValueKind.Null)
+                        {
+                            filtroActivo = filtro.GetBoolean();
+                        }
+                    }
                 }
 
-                if (cantidadPorPagina <= 0)
-                    throw new ArgumentOutOfRangeException("Página Inválida");
+                if (paginaActual <= 0)
+                {
+                    throw new ArgumentOutOfRangeException(
+                        nameof(paginaActual),
+                        "Página inválida.");
+                }
 
                 using var scope = _scopeFactory.CreateScope();
 
@@ -246,7 +259,8 @@ namespace JVMGYM.Windows
 
                 var resultado = servicio.ObtenerPagina(
                     paginaActual,
-                    cantidadPorPagina
+                    cantidadPorPagina,
+                    filtroActivo
                 );
 
                 EnviarRespuesta(new
@@ -268,7 +282,6 @@ namespace JVMGYM.Windows
                 });
             }
         }
-
         // ====================================
         // AGREGAR CLIENTE
         // ====================================

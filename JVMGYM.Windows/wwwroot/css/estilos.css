@@ -995,3 +995,13 @@ body {
     font-size: 13px;
     font-weight: 600;
 }
+.clientes-filtros {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+#filtroActivoClientes {
+    width: 190px;
+}

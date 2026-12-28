@@ -21,7 +21,8 @@ import {
     obtenerClienteParaEditar,
     editarCliente,
     cambiarEstadoCliente,
-    cambiarPaginaClientes
+    cambiarPaginaClientes,
+    cambiarFiltroClientes
 } from './clientes.js';
 
 import {
@@ -397,7 +398,11 @@ document.addEventListener('input', evento => {
 // ====================================
 
 document.addEventListener('change', evento => {
+    if (evento.target.id === "filtroActivoClientes") {
 
+        cambiarFiltroClientes(evento.target.value);
+        return;
+    }
     if (evento.target.closest('#charge-form')) {
 
         cambiarDatosCobro(evento.target);
