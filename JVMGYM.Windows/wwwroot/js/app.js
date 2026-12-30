@@ -22,7 +22,11 @@ import {
     editarCliente,
     cambiarEstadoCliente,
     cambiarPaginaClientes,
-    cambiarFiltroClientes
+    cambiarFiltroClientes,
+    cambiarBusquedaClientes,
+    vistaDetalleCliente,
+    seleccionarClienteDetalle,
+    obtenerDetalleCliente
 } from './clientes.js';
 
 import {
@@ -97,6 +101,12 @@ const paginas = {
     editClient: {
         titulo: 'Clientes / Editar cliente',
         vista: vistaEditarCliente,
+        menu: 'clients'
+    },
+
+    detailClient: {
+        titulo: 'Clientes / Detalle del cliente',
+        vista: vistaDetalleCliente,
         menu: 'clients'
     },
 
@@ -242,7 +252,7 @@ function renderizar() {
             : '';
 
     const esModuloClientes =
-        ['clients', 'newClient', 'editClient']
+        ['clients', 'newClient', 'editClient', 'detailClient']
             .includes(estado.pagina);
 
     const pie = esModuloClientes
@@ -276,6 +286,11 @@ function renderizar() {
     if (estado.pagina === 'editClient') {
 
         obtenerClienteParaEditar();
+    }
+
+    if (estado.pagina === 'detailClient') {
+
+        obtenerDetalleCliente();
     }
 }
 
@@ -337,6 +352,11 @@ document.addEventListener('click', evento => {
             seleccionarClienteEdicion(id);
         }
 
+        if (accion === 'detailClient') {
+
+            seleccionarClienteDetalle(id);
+        }
+
         navegar(accion);
 
         return;
@@ -364,6 +384,13 @@ document.addEventListener('click', evento => {
 document.addEventListener('input', evento => {
 
     const campo = evento.target;
+
+    if (campo.id === "buscarCliente") {
+
+        cambiarBusquedaClientes(campo.value);
+
+        return;
+    }
 
     if (campo.name === 'value' && estado.cajaAbierta) {
 

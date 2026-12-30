@@ -1,5 +1,5 @@
-﻿using JVMGYM.Servicio.Interfaces;
-using JVMGYM.Servicio.Dtos.Clientes;
+﻿using JVMGYM.Servicio.Dtos.Clientes;
+using JVMGYM.Servicio.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
@@ -140,6 +140,12 @@ namespace JVMGYM.Windows
 
                         break;
 
+                    case "clientes.detalle":
+
+                        ObtenerDetalleCliente(datos);
+
+                        break;
+
                     case "cerrarSesion":
 
                         Close();
@@ -150,6 +156,69 @@ namespace JVMGYM.Windows
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine(ex);
+            }
+        }
+
+        private void ObtenerDetalleCliente(JsonElement datos)
+        {
+            try
+            {
+
+                int idCliente = datos
+                    .GetProperty("idCliente")
+                    .GetInt32();
+
+                if (idCliente <= 0)
+                {
+                    throw new ArgumentOutOfRangeException("El ID del cliente debe ser mayor a cero");
+                }
+
+                using var scope = _scopeFactory.CreateScope();
+
+                var servicio = scope.ServiceProvider
+                    .GetRequiredService<IClientesServicio>();
+
+                var cliente = servicio.ObtenerPorId(idCliente)
+                    ?? throw new KeyNotFoundException("Cliente no encontrado");
+
+                var membresias = servicio
+                    .ObtenerMembresiasPorCliente(idCliente)
+                    .OrderByDescending(c => c.Inicio)
+                    .ThenByDescending(c => c.IdClienteMembresia)
+                    .ToList();
+
+                EnviarRespuesta(new
+                {
+                    accion = "clientes.detalle",
+                    exito = true,
+                    datos = new
+                    {
+                        cliente = new
+                        {
+                            cliente.IdCliente,
+                            cliente.Nombre,
+                            cliente.Apellido,
+                            cliente.NombreCompleto,
+                            cliente.DNI,
+                            cliente.Domicilio,
+                            cliente.Telefono,
+                            cliente.FechaAlta,
+                            Activo = cliente.Activo == "Sí"
+                        },
+                        membresias
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+
+                EnviarRespuesta(new
+                {
+                    accion = "clientes.detalle",
+                    exito = false,
+                    mensaje = "No se pudo obtener el detalle del cliente."
+                });
             }
         }
 
@@ -229,12 +298,21 @@ namespace JVMGYM.Windows
                 int paginaActual = 1;
                 int cantidadPorPagina = 10;
                 bool? filtroActivo = null;
+                string? textoBuscar = null;
 
                 if (datos.ValueKind == JsonValueKind.Object)
                 {
                     paginaActual = datos
                         .GetProperty("paginaActual")
                         .GetInt32();
+
+                    if (datos.TryGetProperty("textoBuscar", out var texto))
+                    {
+                        if (texto.ValueKind == JsonValueKind.String)
+                        {
+                            textoBuscar = texto.GetString();
+                        }
+                    }
 
                     if (datos.TryGetProperty("filtroActivo", out var filtro))
                     {
@@ -260,7 +338,8 @@ namespace JVMGYM.Windows
                 var resultado = servicio.ObtenerPagina(
                     paginaActual,
                     cantidadPorPagina,
-                    filtroActivo
+                    filtroActivo,
+                    textoBuscar
                 );
 
                 EnviarRespuesta(new
