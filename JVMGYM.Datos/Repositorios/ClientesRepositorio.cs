@@ -35,20 +35,32 @@ namespace JVMGYM.Datos.Repositorios
             bool? filtroActivo = null, string? textoBuscar = null)
         {
             IQueryable<Cliente> query = _context.Clientes.AsNoTracking();
+
             if (filtroActivo is not null)
             {
                 query = query.Where(c => c.Activo == filtroActivo);
             }
+
             if (!string.IsNullOrWhiteSpace(textoBuscar))
             {
-                query = query.Where(c => c.Nombre.Contains(textoBuscar));
+                textoBuscar = textoBuscar.Trim();
+
+                query = query.Where(c =>
+                c.Nombre.Contains(textoBuscar)||
+                c.Apellido.Contains(textoBuscar)||
+                (c.DNI != null && c.DNI.Contains(textoBuscar)));
             }
+            
             var cantidad = query.Count();
+            
             var lista = query
-                .OrderBy(c => c.Apellido).ThenBy(c => c.Nombre)
+                .OrderBy(c => c.Apellido)
+                .ThenBy(c => c.Nombre)
+                .ThenBy(c => c.IdCliente)
                 .Skip(cantidadPorPagina * (paginaActual - 1))
                 .Take(cantidadPorPagina)
                 .ToList();
+            
             return (lista, cantidad);
         }
     }
